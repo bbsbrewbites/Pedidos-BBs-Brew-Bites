@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Order — BB's Brew &amp; Bites</title>
+    <style>
+      :root {
+        --azul: #0835B3;
+        --cobalto: #0037C5;
+        --coral: #F0755C;
+        --menta: #A9E0D0;
+        --sombra: #262423;
+        --blanco: #FFFFFF;
+        --bg: #FFFFFF;
+        --surface: #F4F6FD;
+        --surface-2: #EAF3F0;
+        --ink: #262423;
+        --ink-soft: #5A5754;
+        --line: #D9DEEF;
+        --total-bg: #0835B3;
+        --total-ink: #FFFFFF;
+        --error: #B3261E;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17161F;
+          --surface: #232231;
+          --surface-2: #1E2B28;
+          --ink: #F2F0EC;
+          --ink-soft: #B9B5AF;
+          --line: #3A3950;
+          --total-bg: #0A2A7A;
+          --error: #FF9D94;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; }
+
+      /* Encabezado de marca */
+      header {
+        background: var(--blanco);
+        color: var(--ink);
+        padding: 14px 16px 20px;
+        text-align: center;
+        border-bottom: 1px solid var(--line);
+      }
+      @media (prefers-color-scheme: dark) {
+        header { background: #FFFFFF; color: #262423; }
+        header p { color: #5A5754; }
+      }
+      header .logo {
+        display: block;
+        width: min(240px, 72vw);
+        height: auto;
+        margin: 10px auto 0;
+      }
+      header p { margin: 8px 0 0; font-size: .95rem; color: var(--ink-soft); }
+      header .horario {
+        display: inline-block;
+        margin-top: 12px;
+        background: var(--cobalto);
+        color: var(--blanco);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: .85rem;
+      }
+
+      /* Selector de idioma */
+      .lang-toggle {
+        display: inline-flex;
+        border: 2px solid var(--cobalto);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .lang-toggle button {
+        border: none;
+        background: transparent;
+        color: var(--cobalto);
+        font-family: inherit;
+        font-size: .9rem;
+        font-weight: 700;
+        padding: 8px 18px;
+        min-height: 40px;
+        cursor: pointer;
+      }
+      .lang-toggle button[aria-pressed="true"] {
+        background: var(--cobalto);
+        color: var(--blanco);
+      }
+
+      h2 {
+        font-size: 1.15rem;
+        margin: 28px 0 4px;
+        color: var(--azul);
+      }
+      @media (prefers-color-scheme: dark) { h2 { color: var(--menta); } }
+      .seccion-nota { margin: 0 0 12px; color: var(--ink-soft); font-size: .9rem; }
+
+      /* Tarjetas del menú */
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .item .info { flex: 1 1 auto; min-width: 0; }
+      .item .nombre { font-weight: 600; font-size: 1rem; }
+      .item .desc { font-size: .85rem; color: var(--ink-soft); }
+      .item .precio { font-weight: 700; color: var(--azul); white-space: nowrap; }
+      @media (prefers-color-scheme: dark) { .item .precio { color: var(--menta); } }
+      .item .sabor {
+        margin-top: 8px;
+        width: 100%;
+        font-size: .95rem;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 40px;
+      }
+      .stepper { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+      .stepper button {
+        width: 44px; height: 44px;
+        border-radius: 50%;
+        border: 2px solid var(--azul);
+        background: var(--bg);
+        color: var(--azul);
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0;
+      }
+      .stepper button:active { background: var(--azul); color: var(--blanco); }
+      .stepper button:disabled { opacity: .35; cursor: default; }
+      .stepper button:disabled:active { background: var(--bg); color: var(--azul); }
+      .stepper .qty {
+        min-width: 30px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+      .item.activo { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
+
+      /* Dip extra en los combos */
+      .dip-extra {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+      }
+      .dip-extra .dip-titulo { font-size: .9rem; font-weight: 600; }
+      .dip-extra .stepper { margin-top: 8px; }
+
+      /* Campos */
+      label.campo { display: block; margin-top: 16px; font-weight: 600; font-size: .95rem; }
+      label.campo span.req { color: var(--coral); }
+      input[type="text"], input[type="tel"], textarea {
+        width: 100%;
+        margin-top: 6px;
+        padding: 12px;
+        font-size: 1rem;
+        font-family: inherit;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        min-height: 48px;
+      }
+      textarea { min-height: 72px; resize: vertical; }
+      input:focus, textarea:focus, select:focus { outline: 2px solid var(--azul); outline-offset: 1px; }
+
+      /* Día y hora */
+      .grupo-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .pill {
+        border: 2px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 48px;
+        font-family: inherit;
+      }
+      .pill[aria-pressed="true"] {
+        background: var(--azul);
+        border-color: var(--azul);
+        color: var(--blanco);
+      }
+      .bloque-titulo { font-weight: 600; margin: 14px 0 0; font-size: .95rem; color: var(--ink-soft); }
+
+      /* Resumen y total */
+      .resumen {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-top: 10px;
+      }
+      .resumen ul { list-style: none; margin: 0; padding: 0; }
+      .resumen li {
+        display: flex; justify-content: space-between; gap: 12px;
+        padding: 5px 0;
+        font-size: .95rem;
+      }
+      .resumen li .l { flex: 1 1 auto; }
+      .resumen .vacio { color: var(--ink-soft); font-size: .95rem; margin: 0; }
+      .total-bar {
+        background: var(--total-bg);
+        color: var(--total-ink);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+      .total-bar .monto { font-size: 1.5rem; }
+
+      .error {
+        display: none;
+        background: #FDECEA;
+        border: 1px solid var(--error);
+        color: #7A1A14;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 16px;
+        font-size: .95rem;
+      }
+      @media (prefers-color-scheme: dark) {
+        .error { background: #3A1E1B; color: #FFC4BD; }
+      }
+      .error.visible { display: block; }
+
+      .btn-enviar {
+        width: 100%;
+        margin-top: 18px;
+        background: var(--coral);
+        color: #262423;
+        border: none;
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 56px;
+        font-family: inherit;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+      }
+      .btn-enviar:active { filter: brightness(.93); }
+      .btn-enviar svg { flex: 0 0 auto; }
+      .nota-final {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: .9rem;
+        margin: 12px 8px 0;
+      }
+
+      /* ===== Pulido visual (paleta aprobada) ===== */
+      :root {
+        --card: #FFFFFF;
+        --shadow-soft: 0 6px 20px rgba(38, 36, 35, .07);
+        --shadow-lift: 0 10px 26px rgba(8, 53, 179, .13);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --card: #262538;
+          --shadow-soft: 0 6px 20px rgba(0, 0, 0, .35);
+          --shadow-lift: 0 10px 26px rgba(0, 0, 0, .45);
+        }
+      }
+      body { background: #F5F6FB; }
+      @media (prefers-color-scheme: dark) { body { background: #14131C; } }
+      .wrap { max-width: 660px; padding: 0 18px 48px; }
+
+      /* Encabezado: franja de marca y sombra suave (el logo no se toca) */
+      header {
+        position: relative;
+        padding: 20px 16px 24px;
+        box-shadow: 0 4px 18px rgba(38, 36, 35, .05);
+      }
+      header::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--azul) 0%, var(--cobalto) 45%, var(--menta) 78%, var(--coral) 100%);
+      }
+      header p { font-size: 1rem; }
+      header .horario {
+        padding: 7px 16px;
+        box-shadow: 0 4px 12px rgba(0, 55, 197, .25);
+      }
+      .lang-toggle { background: var(--blanco); box-shadow: var(--shadow-soft); }
+      .lang-toggle button { padding: 8px 20px; }
+
+      /* Títulos de sección con acento coral */
+      h2 {
+        position: relative;
+        margin: 34px 0 6px;
+        padding-left: 14px;
+        font-size: 1.22rem;
+      }
+      h2::before {
+        content: "";
+        position: absolute;
+        left: 0; top: .16em; bottom: .16em;
+        width: 4px;
+        border-radius: 4px;
+        background: var(--coral);
+      }
+      .seccion-nota { margin-bottom: 14px; }
+
+      /* Tarjetas del menú más suaves */
+      .item {
+        background: var(--card);
+        border-color: #E2E6F3;
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: var(--shadow-soft);
+      }
+      @media (prefers-color-scheme: dark) { .item { border-color: var(--line); } }
+      .item .nombre { font-size: 1.03rem; }
+      .item .precio {
+        background: var(--surface-2);
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: .95rem;
+      }
+      .item.activo {
+        border-color: var(--cobalto);
+        box-shadow: 0 0 0 2px var(--menta), var(--shadow-lift);
+      }
+      .item .sabor { border-radius: 10px; background: var(--surface); }
+      .stepper button { box-shadow: 0 3px 8px rgba(8, 53, 179, .12); }
+      .stepper .qty { min-width: 34px; background: var(--surface); border-radius: 8px; padding: 3px 0; }
+      .dip-extra {
+        background: var(--surface);
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin-top: 12px;
+      }
+
+      /* Campos y pastillas */
+      label.campo { margin-top: 18px; }
+      input[type="text"], input[type="tel"], textarea {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 13px 14px;
+        box-shadow: 0 2px 8px rgba(38, 36, 35, .04);
+      }
+      .bloque-titulo { margin-top: 18px; color: var(--ink); }
+      .pill {
+        background: var(--card);
+        border-color: #D9DEEF;
+        box-shadow: 0 3px 10px rgba(38, 36, 35, .05);
+      }
+      @media (prefers-color-scheme: dark) { .pill { border-color: var(--line); } }
+      .pill[aria-pressed="true"] { box-shadow: 0 6px 14px rgba(8, 53, 179, .28); }
+
+      /* Resumen, total y botón de envío */
+      .resumen {
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        box-shadow: var(--shadow-soft);
+      }
+      .resumen li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+      .resumen li:last-child { border-bottom: none; }
+      .total-bar {
+        background: linear-gradient(135deg, var(--cobalto), var(--azul));
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-top: 16px;
+        box-shadow: 0 10px 24px rgba(8, 53, 179, .28);
+      }
+      .btn-enviar {
+        border-radius: 16px;
+        margin-top: 20px;
+        box-shadow: 0 10px 22px rgba(240, 117, 92, .35);
+      }
+      .error { border-radius: 12px; }
+      .nota-final { margin-top: 14px; }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .item, .pill, .btn-enviar, .stepper button {
+          transition: box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+        }
+      }
+
+      /* ===== Móvil: tarjetas a todo el ancho, sin columna angosta =====
+         En pantallas angostas el nombre y la descripción ocupan todo el
+         ancho de la tarjeta; el precio y la cantidad bajan a una fila
+         propia, precio a la izquierda y controles a la derecha. */
+      @media (max-width: 560px) {
+        .wrap { padding: 0 12px 40px; }
+        .item {
+          flex-wrap: wrap;
+          justify-content: space-between;
+          row-gap: 12px;
+          padding: 14px;
+        }
+        .item .info { flex: 1 1 100%; width: 100%; }
+        .item .nombre { overflow-wrap: break-word; }
+        .item .desc { overflow-wrap: break-word; }
+        .item .precio { align-self: center; }
+        .item > .stepper { margin-left: auto; }
+        .dip-extra .stepper { justify-content: flex-end; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button type="button" id="lang-en" aria-pressed="true">English</button>
+        <button type="button" id="lang-es" aria-pressed="false">Español</button>
+      </div>
+      <img class="logo" src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//2Q==" alt="BB's Brew &amp; Bites" width="600" height="600" />
+      <p id="tagline">Cold brew and mini churros, made in Lakeland</p>
+      <span class="horario" id="horario">Pickup: Sunday to Tuesday · 9:00 AM–1:00 PM and 4:00–8:00 PM</span>
+    </header>
+
+    <div class="wrap">
+      <form id="form-pedido" novalidate>
+        <h2 id="h-menu">What would you like to order?</h2>
+        <p class="seccion-nota" id="nota-menu">Tap + to add each item. Everything is 12 oz.</p>
+        <div id="menu-individual">
+          <div class="item" id="item-jibaro">
+            <div class="info">
+              <div class="nombre">Jíbaro</div>
+              <div class="desc">Ready-to-drink (RTD) cold brew, 12 oz</div>
+              <select class="sabor" aria-label="Sweetened? — Jíbaro">
+                <option value="no">Sweetened? No</option>
+                <option value="si">Sweetened? Yes</option>
+              </select>
+            </div>
+            <div class="precio">$6.00</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Jíbaro" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Jíbaro">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-morenaza-original">
+            <div class="info">
+              <div class="nombre">Morenaza Original</div>
+              <div class="desc">Cold brew with sweet cream, 12 oz</div>
+            </div>
+            <div class="precio">$6.50</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Morenaza Original" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Morenaza Original">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-morenaza-sabor">
+            <div class="info">
+              <div class="nombre">Morenaza with Flavor</div>
+              <div class="desc">Cold brew with sweet cream, 12 oz</div>
+              <select class="sabor" aria-label="Flavor — Morenaza with Flavor">
+                <option value="0">Flavor: Vanilla</option>
+                <option value="1">Flavor: Caramel</option>
+                <option value="2">Flavor: Mocha</option>
+              </select>
+            </div>
+            <div class="precio">$7.00</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Morenaza with Flavor" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Morenaza with Flavor">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-cocotazo">
+            <div class="info">
+              <div class="nombre">Cocotazo</div>
+              <div class="desc">Coquito-style cold brew, 12 oz</div>
+            </div>
+            <div class="precio">$7.75</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Cocotazo" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Cocotazo">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-chocolate">
+            <div class="info">
+              <div class="nombre">Hot Chocolate</div>
+              <div class="desc">12 oz with whipped cream</div>
+            </div>
+            <div class="precio">$5.00</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Hot Chocolate" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Hot Chocolate">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-churros">
+            <div class="info">
+              <div class="nombre">Mini Churros</div>
+              <div class="desc">12 mini churros + 1 dipping sauce included</div>
+              <select class="sabor" aria-label="Dip — Mini Churros">
+                <option value="0">Dip: Icing</option>
+                <option value="1">Dip: Guava</option>
+                <option value="2">Dip: Cream Cheese</option>
+                <option value="3">Dip: Nutella</option>
+                <option value="4">Dip: Dulce de Leche</option>
+              </select>
+            </div>
+            <div class="precio">$7.00</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Mini Churros" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Mini Churros">+</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="h-combos">Combos</h2>
+        <p class="seccion-nota" id="nota-combos">The drink with the churros, at a better price.</p>
+        <div id="menu-combos">
+          <div class="item" id="item-combo-chocolate">
+            <div class="info">
+              <div class="nombre">Hot Chocolate + Churros Combo</div>
+              <div class="desc">Hot chocolate 12 oz + 12 mini churros (no dipping sauce)</div>
+              <div class="dip-extra" style="display:none">
+                <div class="dip-titulo">Add a dipping sauce · +$1.00 each</div>
+                <select class="sabor" aria-label="Dip — Hot Chocolate + Churros Combo">
+                  <option value="0">Dip: Icing</option>
+                  <option value="1">Dip: Guava</option>
+                  <option value="2">Dip: Cream Cheese</option>
+                  <option value="3">Dip: Nutella</option>
+                  <option value="4">Dip: Dulce de Leche</option>
+                </select>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove a dipping sauce from Hot Chocolate + Churros Combo" disabled>−</button>
+                  <span class="qty">0</span>
+                  <button type="button" aria-label="Add a dipping sauce to Hot Chocolate + Churros Combo" disabled>+</button>
+                </div>
+              </div>
+            </div>
+            <div class="precio">$10.50</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Hot Chocolate + Churros Combo" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Hot Chocolate + Churros Combo">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-combo-jibaro">
+            <div class="info">
+              <div class="nombre">Jíbaro + Churros Combo</div>
+              <div class="desc">Jíbaro 12 oz + 12 mini churros (no dipping sauce)</div>
+              <div class="dip-extra" style="display:none">
+                <div class="dip-titulo">Add a dipping sauce · +$1.00 each</div>
+                <select class="sabor" aria-label="Dip — Jíbaro + Churros Combo">
+                  <option value="0">Dip: Icing</option>
+                  <option value="1">Dip: Guava</option>
+                  <option value="2">Dip: Cream Cheese</option>
+                  <option value="3">Dip: Nutella</option>
+                  <option value="4">Dip: Dulce de Leche</option>
+                </select>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove a dipping sauce from Jíbaro + Churros Combo" disabled>−</button>
+                  <span class="qty">0</span>
+                  <button type="button" aria-label="Add a dipping sauce to Jíbaro + Churros Combo" disabled>+</button>
+                </div>
+              </div>
+            </div>
+            <div class="precio">$11.50</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Jíbaro + Churros Combo" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Jíbaro + Churros Combo">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-combo-morenaza">
+            <div class="info">
+              <div class="nombre">Flavored Morenaza + Churros Combo</div>
+              <div class="desc">Flavored Morenaza 12 oz + 12 mini churros (no dipping sauce)</div>
+              <select class="sabor" aria-label="Flavor — Flavored Morenaza + Churros Combo">
+                <option value="0">Flavor: Vanilla</option>
+                <option value="1">Flavor: Caramel</option>
+                <option value="2">Flavor: Mocha</option>
+              </select>
+              <div class="dip-extra" style="display:none">
+                <div class="dip-titulo">Upgrade to Cocotazo · +$0.75 each</div>
+                <div class="desc">Swap the Morenaza in this combo for a Cocotazo.</div>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove a Cocotazo upgrade from Flavored Morenaza + Churros Combo" disabled>−</button>
+                  <span class="qty">0</span>
+                  <button type="button" aria-label="Add a Cocotazo upgrade to Flavored Morenaza + Churros Combo" disabled>+</button>
+                </div>
+              </div>
+              <div class="dip-extra" style="display:none">
+                <div class="dip-titulo">Add a dipping sauce · +$1.00 each</div>
+                <select class="sabor" aria-label="Dip — Flavored Morenaza + Churros Combo">
+                  <option value="0">Dip: Icing</option>
+                  <option value="1">Dip: Guava</option>
+                  <option value="2">Dip: Cream Cheese</option>
+                  <option value="3">Dip: Nutella</option>
+                  <option value="4">Dip: Dulce de Leche</option>
+                </select>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove a dipping sauce from Flavored Morenaza + Churros Combo" disabled>−</button>
+                  <span class="qty">0</span>
+                  <button type="button" aria-label="Add a dipping sauce to Flavored Morenaza + Churros Combo" disabled>+</button>
+                </div>
+              </div>
+            </div>
+            <div class="precio">$12.00</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Flavored Morenaza + Churros Combo" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Flavored Morenaza + Churros Combo">+</button>
+            </div>
+          </div>
+          <div class="item" id="item-combo-pareja">
+            <div class="info">
+              <div class="nombre">Couples Combo</div>
+              <div class="desc">2 Morenazas + 24 mini churros (no dipping sauce)</div>
+              <select class="sabor" aria-label="Flavor — Couples Combo">
+                <option value="0">Flavor: Original</option>
+                <option value="1">Flavor: Vanilla</option>
+                <option value="2">Flavor: Caramel</option>
+                <option value="3">Flavor: Mocha</option>
+              </select>
+              <div class="dip-extra" style="display:none">
+                <div class="dip-titulo">Upgrade to Cocotazo · +$0.75 each</div>
+                <div class="desc">Swap the Morenaza in this combo for a Cocotazo.</div>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove a Cocotazo upgrade from Couples Combo" disabled>−</button>
+                  <span class="qty">0</span>
+                  <button type="button" aria-label="Add a Cocotazo upgrade to Couples Combo" disabled>+</button>
+                </div>
+              </div>
+              <div class="dip-extra" style="display:none">
+                <div class="dip-titulo">Add a dipping sauce · +$1.00 each</div>
+                <select class="sabor" aria-label="Dip — Couples Combo">
+                  <option value="0">Dip: Icing</option>
+                  <option value="1">Dip: Guava</option>
+                  <option value="2">Dip: Cream Cheese</option>
+                  <option value="3">Dip: Nutella</option>
+                  <option value="4">Dip: Dulce de Leche</option>
+                </select>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove a dipping sauce from Couples Combo" disabled>−</button>
+                  <span class="qty">0</span>
+                  <button type="button" aria-label="Add a dipping sauce to Couples Combo" disabled>+</button>
+                </div>
+              </div>
+            </div>
+            <div class="precio">$23.50</div>
+            <div class="stepper">
+              <button type="button" aria-label="Remove one Couples Combo" disabled>−</button>
+              <span class="qty">0</span>
+              <button type="button" aria-label="Add one Couples Combo">+</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="h-datos">Your info</h2>
+        <label class="campo" for="nombre"><span id="lbl-nombre">Your name</span> <span class="req">*</span>
+          <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="E.g.: María González" />
+        </label>
+        <label class="campo" for="telefono"><span id="lbl-telefono">Your phone</span> <span class="req">*</span>
+          <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="E.g.: 863-555-0123" />
+        </label>
+
+        <h2 id="h-recogida">Pickup in Lakeland</h2>
+        <p class="bloque-titulo"><span id="lbl-dia">Day</span> <span style="color:var(--coral)">*</span></p>
+        <div class="grupo-pills" id="dias" role="group" aria-label="Pickup day">
+          <button type="button" class="pill" aria-pressed="false">Sunday</button>
+          <button type="button" class="pill" aria-pressed="false">Monday</button>
+          <button type="button" class="pill" aria-pressed="false">Tuesday</button>
+        </div>
+
+        <p class="bloque-titulo"><span id="lbl-hora">Time</span> <span style="color:var(--coral)">*</span></p>
+        <p class="seccion-nota" id="nota-manana" style="margin-bottom:2px">Morning · 9:00 AM – 1:00 PM. The last order is placed at 1:00 PM and picked up at 1:20 PM.</p>
+        <div class="grupo-pills" id="horas-manana" role="group" aria-label="Morning time">
+          <button type="button" class="pill" aria-pressed="false">9:00 AM</button>
+          <button type="button" class="pill" aria-pressed="false">10:00 AM</button>
+          <button type="button" class="pill" aria-pressed="false">11:00 AM</button>
+          <button type="button" class="pill" aria-pressed="false">12:00 PM</button>
+          <button type="button" class="pill" aria-pressed="false">1:00 PM</button>
+        </div>
+        <p class="seccion-nota" id="nota-tarde" style="margin:12px 0 2px">Afternoon · 4:00 – 8:00 PM. The last order is placed at 8:00 PM and picked up at 8:20 PM.</p>
+        <div class="grupo-pills" id="horas-tarde" role="group" aria-label="Afternoon time">
+          <button type="button" class="pill" aria-pressed="false">4:00 PM</button>
+          <button type="button" class="pill" aria-pressed="false">5:00 PM</button>
+          <button type="button" class="pill" aria-pressed="false">6:00 PM</button>
+          <button type="button" class="pill" aria-pressed="false">7:00 PM</button>
+          <button type="button" class="pill" aria-pressed="false">8:00 PM</button>
+        </div>
+
+        <label class="campo" for="notas"><span id="lbl-notas">Anything else we should know? (optional)</span>
+          <textarea id="notas" name="notas" placeholder="E.g.: no whipped cream, please"></textarea>
+        </label>
+
+        <h2 id="h-resumen">Your order</h2>
+        <div class="resumen" id="resumen"><p class="vacio">You haven't added anything yet. Tap + on what you'd like to order.</p></div>
+        <div class="total-bar"><span id="lbl-total">Total</span><span class="monto" id="total">$0.00</span></div>
+
+        <div class="error" id="error" role="alert"></div>
+
+        <button type="submit" class="btn-enviar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2m0 18.03h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.24-8.25 8.24m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.81-1.96-.21-.51-.43-.44-.59-.45h-.5c-.17 0-.45.06-.69.31-.24.25-.92.9-.92 2.18s.94 2.53 1.07 2.73c.13.2 1.85 2.82 4.48 3.96.63.27 1.11.43 1.49.55.63.2 1.2.17 1.65.1.5-.07 1.47-.6 1.8-1.15.32-.54.32-1 .23-1.1-.1-.09-.23-.15-.48-.27"/></svg>
+          <span id="lbl-enviar">Send order via WhatsApp</span>
+        </button>
+        <p class="nota-final" id="nota-final">When you send, WhatsApp opens with your order already written for BB's Brew &amp; Bites. Your pickup time is confirmed via WhatsApp.</p>
+      </form>
+    </div>
+
+    <script>
+      var T = {
+        en: {
+          titulo: "Order — BB's Brew & Bites",
+          tagline: "Cold brew and mini churros, made in Lakeland",
+          horario: "Pickup: Sunday to Tuesday · 9:00 AM–1:00 PM and 4:00–8:00 PM",
+          hMenu: "What would you like to order?",
+          notaMenu: "Tap + to add each item. Everything is 12 oz.",
+          hCombos: "Combos",
+          notaCombos: "The drink with the churros, at a better price.",
+          hDatos: "Your info",
+          lblNombre: "Your name",
+          phNombre: "E.g.: María González",
+          lblTelefono: "Your phone",
+          phTelefono: "E.g.: 863-555-0123",
+          hRecogida: "Pickup in Lakeland",
+          lblDia: "Day",
+          lblHora: "Time",
+          notaManana: "Morning · 9:00 AM – 1:00 PM. The last order is placed at 1:00 PM and picked up at 1:20 PM.",
+          notaTarde: "Afternoon · 4:00 – 8:00 PM. The last order is placed at 8:00 PM and picked up at 8:20 PM.",
+          lblNotas: "Anything else we should know? (optional)",
+          phNotas: "E.g.: no whipped cream, please",
+          hResumen: "Your order",
+          vacio: "You haven't added anything yet. Tap + on what you'd like to order.",
+          lblTotal: "Total",
+          lblEnviar: "Send order via WhatsApp",
+          notaFinal: "When you send, WhatsApp opens with your order already written for BB's Brew & Bites. Your pickup time is confirmed via WhatsApp.",
+          sabor: "Flavor",
+          dip: "Dip",
+          endulzadoQ: "Sweetened?",
+          si: "Yes",
+          no: "No",
+          endulzadoSi: "(Sweetened)",
+          endulzadoNo: "(Unsweetened)",
+          upgradeTitulo: "Upgrade to Cocotazo · +$0.75 each",
+          upgradeNota: "Swap the Morenaza in this combo for a Cocotazo.",
+          upgradeLinea: "Cocotazo upgrade",
+          dipTitulo: "Add a dipping sauce · +$1.00 each",
+          dipLinea: "Extra dipping sauce",
+          ariaMas: "Add one",
+          ariaMenos: "Remove one",
+          ariaMasDip: "Add a dipping sauce to",
+          ariaMenosDip: "Remove a dipping sauce from",
+          ariaMasUp: "Add a Cocotazo upgrade to",
+          ariaMenosUp: "Remove a Cocotazo upgrade from",
+          ariaDias: "Pickup day",
+          ariaManana: "Morning time",
+          ariaTarde: "Afternoon time",
+          falta: "Missing: ",
+          errItems: "add at least one item from the menu",
+          errNombre: "enter your name",
+          errTelefono: "enter your phone number",
+          errDia: "choose a pickup day",
+          errHora: "choose a pickup time",
+          waHola: "Hello! I'd like to place an order at BB's Brew & Bites.",
+          waNombre: "Name: ",
+          waTelefono: "Phone: ",
+          waRecogida: "Pickup: ",
+          waPedido: "Order:",
+          waTotal: "Total: ",
+          waNotas: "Notes: ",
+          waCierre: "I know the pickup time is confirmed via WhatsApp. Thank you!"
+        },
+        es: {
+          titulo: "Pedido — BB's Brew & Bites",
+          tagline: "Cold brew y mini churros, hechos en Lakeland",
+          horario: "Recogida: domingo a martes · 9:00 a. m.–1:00 p. m. y 4:00–8:00 p. m.",
+          hMenu: "¿Qué vas a pedir?",
+          notaMenu: "Toca + para añadir cada cosa. Todo es de 12 oz.",
+          hCombos: "Combos",
+          notaCombos: "La bebida con los churros, a mejor precio.",
+          hDatos: "Tus datos",
+          lblNombre: "Tu nombre",
+          phNombre: "Ej.: María González",
+          lblTelefono: "Tu teléfono",
+          phTelefono: "Ej.: 863-555-0123",
+          hRecogida: "Recogida en Lakeland",
+          lblDia: "Día",
+          lblHora: "Hora",
+          notaManana: "Mañana · 9:00 a. m. – 1:00 p. m. El último pedido se pide a la 1:00 p. m. y se recoge a la 1:20 p. m.",
+          notaTarde: "Tarde · 4:00 – 8:00 p. m. El último pedido se pide a las 8:00 p. m. y se recoge a las 8:20 p. m.",
+          lblNotas: "¿Algo más que debamos saber? (opcional)",
+          phNotas: "Ej.: sin whipped cream, por favor",
+          hResumen: "Tu pedido",
+          vacio: "Todavía no añadiste nada. Toca + en lo que quieras pedir.",
+          lblTotal: "Total",
+          lblEnviar: "Enviar pedido por WhatsApp",
+          notaFinal: "Al enviar, se abre WhatsApp con tu pedido ya escrito para BB's Brew & Bites. La hora de recogida se confirma por WhatsApp.",
+          sabor: "Sabor",
+          dip: "Dip",
+          endulzadoQ: "¿Endulzado?",
+          si: "Sí",
+          no: "No",
+          endulzadoSi: "(Endulzado)",
+          endulzadoNo: "(Sin endulzar)",
+          upgradeTitulo: "Upgrade a Cocotazo · +$0.75 c/u",
+          upgradeNota: "Cambia la Morenaza de este combo por Cocotazo.",
+          upgradeLinea: "Upgrade a Cocotazo",
+          dipTitulo: "Agregar dipping sauce · +$1.00 c/u",
+          dipLinea: "Dipping sauce extra",
+          ariaMas: "Añadir uno de",
+          ariaMenos: "Quitar uno de",
+          ariaMasDip: "Añadir un dipping sauce a",
+          ariaMenosDip: "Quitar un dipping sauce de",
+          ariaMasUp: "Añadir un upgrade a Cocotazo a",
+          ariaMenosUp: "Quitar un upgrade a Cocotazo de",
+          ariaDias: "Día de recogida",
+          ariaManana: "Hora de la mañana",
+          ariaTarde: "Hora de la tarde",
+          falta: "Falta: ",
+          errItems: "añade al menos una cosa del menú",
+          errNombre: "escribe tu nombre",
+          errTelefono: "escribe tu teléfono",
+          errDia: "elige el día de recogida",
+          errHora: "elige la hora de recogida",
+          waHola: "¡Hola! Quiero hacer un pedido en BB's Brew & Bites.",
+          waNombre: "Nombre: ",
+          waTelefono: "Teléfono: ",
+          waRecogida: "Recogida: ",
+          waPedido: "Pedido:",
+          waTotal: "Total: ",
+          waNotas: "Notas: ",
+          waCierre: "Sé que la hora de recogida se confirma por WhatsApp. ¡Gracias!"
+        }
+      };
+
+      var SABORES_MORENAZA = [
+        { en: "Vanilla", es: "Vainilla" },
+        { en: "Caramel", es: "Caramel" },
+        { en: "Mocha", es: "Mocha" }
+      ];
+      var SABORES_PAREJA = [
+        { en: "Original", es: "Original" },
+        { en: "Vanilla", es: "Vainilla" },
+        { en: "Caramel", es: "Caramel" },
+        { en: "Mocha", es: "Mocha" }
+      ];
+      var DIPS = [
+        { en: "Icing", es: "Icing" },
+        { en: "Guava", es: "Guayaba" },
+        { en: "Cream Cheese", es: "Cream Cheese" },
+        { en: "Nutella", es: "Nutella" },
+        { en: "Dulce de Leche", es: "Dulce de leche" }
+      ];
+
+      var MENU = [
+        { id: "jibaro", seccion: "individual",
+          nombre: { en: "Jíbaro", es: "Jíbaro" },
+          desc: { en: "Ready-to-drink (RTD) cold brew, 12 oz", es: "Cold brew ready to drink (RTD), 12 oz" },
+          precio: 6.00, endulzado: true },
+        { id: "morenaza-original", seccion: "individual",
+          nombre: { en: "Morenaza Original", es: "Morenaza Original" },
+          desc: { en: "Cold brew with sweet cream, 12 oz", es: "Cold brew con crema dulce, 12 oz" },
+          precio: 6.50 },
+        { id: "morenaza-sabor", seccion: "individual",
+          nombre: { en: "Morenaza with Flavor", es: "Morenaza con sabor" },
+          desc: { en: "Cold brew with sweet cream, 12 oz", es: "Cold brew con crema dulce, 12 oz" },
+          precio: 7.00, sabores: SABORES_MORENAZA },
+        { id: "cocotazo", seccion: "individual",
+          nombre: { en: "Cocotazo", es: "Cocotazo" },
+          desc: { en: "Coquito-style cold brew, 12 oz", es: "Cold brew estilo coquito, 12 oz" },
+          precio: 7.75 },
+        { id: "chocolate", seccion: "individual",
+          nombre: { en: "Hot Chocolate", es: "Chocolate caliente" },
+          desc: { en: "12 oz with whipped cream", es: "12 oz con whipped cream" },
+          precio: 5.00 },
+        { id: "churros", seccion: "individual",
+          nombre: { en: "Mini Churros", es: "Mini churros" },
+          desc: { en: "12 mini churros + 1 dipping sauce included", es: "12 mini churros + 1 dipping sauce incluido" },
+          precio: 7.00, sabores: DIPS, etiquetaDip: true },
+        { id: "combo-chocolate", seccion: "combos",
+          nombre: { en: "Hot Chocolate + Churros Combo", es: "Combo Chocolate + Churros" },
+          desc: { en: "Hot chocolate 12 oz + 12 mini churros (no dipping sauce)", es: "Chocolate caliente 12 oz + 12 mini churros (sin dipping sauce)" },
+          precio: 10.50, dipExtra: true },
+        { id: "combo-jibaro", seccion: "combos",
+          nombre: { en: "Jíbaro + Churros Combo", es: "Combo Jíbaro + Churros" },
+          desc: { en: "Jíbaro 12 oz + 12 mini churros (no dipping sauce)", es: "Jíbaro 12 oz + 12 mini churros (sin dipping sauce)" },
+          precio: 11.50, dipExtra: true },
+        { id: "combo-morenaza", seccion: "combos",
+          nombre: { en: "Flavored Morenaza + Churros Combo", es: "Combo Morenaza con sabor + Churros" },
+          desc: { en: "Flavored Morenaza 12 oz + 12 mini churros (no dipping sauce)", es: "Morenaza con sabor 12 oz + 12 mini churros (sin dipping sauce)" },
+          precio: 12.00, sabores: SABORES_MORENAZA, upgrade: true, bebidas: 1, dipExtra: true },
+        { id: "combo-pareja", seccion: "combos",
+          nombre: { en: "Couples Combo", es: "Combo Pareja" },
+          desc: { en: "2 Morenazas + 24 mini churros (no dipping sauce)", es: "2 Morenazas + 24 mini churros (sin dipping sauce)" },
+          precio: 23.50, sabores: SABORES_PAREJA, upgrade: true, bebidas: 2, dipExtra: true }
+      ];
+
+      var DIAS = [
+        { en: "Sunday", es: "Domingo" },
+        { en: "Monday", es: "Lunes" },
+        { en: "Tuesday", es: "Martes" }
+      ];
+      var HORAS_MANANA = [
+        { id: "9a", en: "9:00 AM", es: "9:00 a. m." },
+        { id: "10a", en: "10:00 AM", es: "10:00 a. m." },
+        { id: "11a", en: "11:00 AM", es: "11:00 a. m." },
+        { id: "12p", en: "12:00 PM", es: "12:00 p. m." },
+        { id: "1p", en: "1:00 PM", es: "1:00 p. m." }
+      ];
+      var HORAS_TARDE = [
+        { id: "4p", en: "4:00 PM", es: "4:00 p. m." },
+        { id: "5p", en: "5:00 PM", es: "5:00 p. m." },
+        { id: "6p", en: "6:00 PM", es: "6:00 p. m." },
+        { id: "7p", en: "7:00 PM", es: "7:00 p. m." },
+        { id: "8p", en: "8:00 PM", es: "8:00 p. m." }
+      ];
+      var TODAS_HORAS = HORAS_MANANA.concat(HORAS_TARDE);
+
+      var lang = "en";
+      var cantidades = {};
+      var saborIdx = {};
+      var endulzadoSi = {};
+      var dips = {};
+      var dipIdx = {};
+      var upgrades = {};
+      var diaIdx = -1;
+      var horaId = "";
+
+      MENU.forEach(function (item) {
+        cantidades[item.id] = 0;
+        saborIdx[item.id] = 0;
+        endulzadoSi[item.id] = false;
+        dips[item.id] = 0;
+        dipIdx[item.id] = 0;
+        upgrades[item.id] = 0;
+      });
+
+      function t() { return T[lang]; }
+      function dinero(n) { return "$" + n.toFixed(2); }
+
+      function crearStepper(menosLabel, masLabel, getVal, onChange) {
+        var st = document.createElement("div");
+        st.className = "stepper";
+        var menos = document.createElement("button");
+        menos.type = "button";
+        menos.textContent = "−";
+        menos.setAttribute("aria-label", menosLabel);
+        var qty = document.createElement("span");
+        qty.className = "qty";
+        var mas = document.createElement("button");
+        mas.type = "button";
+        mas.textContent = "+";
+        mas.setAttribute("aria-label", masLabel);
+        menos.addEventListener("click", function () { onChange(-1); });
+        mas.addEventListener("click", function () { onChange(1); });
+        st.appendChild(menos);
+        st.appendChild(qty);
+        st.appendChild(mas);
+        return { st: st, menos: menos, mas: mas, qty: qty };
+      }
+
+      function crearItem(item) {
+        var tr = t();
+        var div = document.createElement("div");
+        div.className = "item";
+        div.id = "item-" + item.id;
+        if (cantidades[item.id] > 0) div.classList.add("activo");
+
+        var info = document.createElement("div");
+        info.className = "info";
+        var nom = document.createElement("div");
+        nom.className = "nombre";
+        nom.textContent = item.nombre[lang];
+        var desc = document.createElement("div");
+        desc.className = "desc";
+        desc.textContent = item.desc[lang];
+        info.appendChild(nom);
+        info.appendChild(desc);
+
+        if (item.sabores) {
+          var sel = document.createElement("select");
+          sel.className = "sabor";
+          var etq = item.etiquetaDip ? tr.dip : tr.sabor;
+          sel.setAttribute("aria-label", etq + " — " + item.nombre[lang]);
+          item.sabores.forEach(function (s, i) {
+            var opt = document.createElement("option");
+            opt.value = String(i);
+            opt.textContent = etq + ": " + s[lang];
+            sel.appendChild(opt);
+          });
+          sel.value = String(saborIdx[item.id]);
+          sel.addEventListener("change", function () {
+            saborIdx[item.id] = parseInt(sel.value, 10);
+            actualizarResumen();
+          });
+          info.appendChild(sel);
+        }
+
+        if (item.endulzado) {
+          var esel = document.createElement("select");
+          esel.className = "sabor";
+          esel.setAttribute("aria-label", tr.endulzadoQ + " — " + item.nombre[lang]);
+          var optNo = document.createElement("option");
+          optNo.value = "no";
+          optNo.textContent = tr.endulzadoQ + " " + tr.no;
+          var optSi = document.createElement("option");
+          optSi.value = "si";
+          optSi.textContent = tr.endulzadoQ + " " + tr.si;
+          esel.appendChild(optNo);
+          esel.appendChild(optSi);
+          esel.value = endulzadoSi[item.id] ? "si" : "no";
+          esel.addEventListener("change", function () {
+            endulzadoSi[item.id] = esel.value === "si";
+            actualizarResumen();
+          });
+          info.appendChild(esel);
+        }
+
+        if (item.upgrade) {
+          var upDiv = document.createElement("div");
+          upDiv.className = "dip-extra";
+          upDiv.style.display = cantidades[item.id] > 0 ? "block" : "none";
+          var upTitulo = document.createElement("div");
+          upTitulo.className = "dip-titulo";
+          upTitulo.textContent = tr.upgradeTitulo;
+          upDiv.appendChild(upTitulo);
+          var upNota = document.createElement("div");
+          upNota.className = "desc";
+          upNota.textContent = tr.upgradeNota;
+          upDiv.appendChild(upNota);
+          var maxUp = cantidades[item.id] * (item.bebidas || 1);
+          var ust = crearStepper(
+            tr.ariaMenosUp + " " + item.nombre[lang],
+            tr.ariaMasUp + " " + item.nombre[lang],
+            null,
+            function (d) {
+              var max = cantidades[item.id] * (item.bebidas || 1);
+              var nv = upgrades[item.id] + d;
+              if (nv >= 0 && nv <= max) { upgrades[item.id] = nv; reconstruirMenu(); actualizarResumen(); }
+            }
+          );
+          ust.qty.textContent = upgrades[item.id];
+          ust.menos.disabled = upgrades[item.id] === 0;
+          ust.mas.disabled = upgrades[item.id] >= maxUp;
+          upDiv.appendChild(ust.st);
+          info.appendChild(upDiv);
+        }
+
+        if (item.dipExtra) {
+          var dipDiv = document.createElement("div");
+          dipDiv.className = "dip-extra";
+          dipDiv.style.display = cantidades[item.id] > 0 ? "block" : "none";
+          var dipTitulo = document.createElement("div");
+          dipTitulo.className = "dip-titulo";
+          dipTitulo.textContent = tr.dipTitulo;
+          dipDiv.appendChild(dipTitulo);
+          var dsel = document.createElement("select");
+          dsel.className = "sabor";
+          dsel.setAttribute("aria-label", tr.dip + " — " + item.nombre[lang]);
+          DIPS.forEach(function (s, i) {
+            var opt = document.createElement("option");
+            opt.value = String(i);
+            opt.textContent = tr.dip + ": " + s[lang];
+            dsel.appendChild(opt);
+          });
+          dsel.value = String(dipIdx[item.id]);
+          dsel.addEventListener("change", function () {
+            dipIdx[item.id] = parseInt(dsel.value, 10);
+            actualizarResumen();
+          });
+          dipDiv.appendChild(dsel);
+          var dst = crearStepper(
+            tr.ariaMenosDip + " " + item.nombre[lang],
+            tr.ariaMasDip + " " + item.nombre[lang],
+            null,
+            function (d) {
+              var nv = dips[item.id] + d;
+              if (nv >= 0 && nv <= cantidades[item.id]) { dips[item.id] = nv; reconstruirMenu(); actualizarResumen(); }
+            }
+          );
+          dst.qty.textContent = dips[item.id];
+          dst.menos.disabled = dips[item.id] === 0;
+          dst.mas.disabled = dips[item.id] >= cantidades[item.id];
+          dipDiv.appendChild(dst.st);
+          info.appendChild(dipDiv);
+        }
+
+        var precio = document.createElement("div");
+        precio.className = "precio";
+        precio.textContent = dinero(item.precio);
+
+        var stepper = crearStepper(
+          tr.ariaMenos + " " + item.nombre[lang],
+          tr.ariaMas + " " + item.nombre[lang],
+          null,
+          function (d) {
+            var nv = cantidades[item.id] + d;
+            if (nv >= 0 && nv <= 30) {
+              cantidades[item.id] = nv;
+              var maxUp = nv * (item.bebidas || 1);
+              if (upgrades[item.id] > maxUp) upgrades[item.id] = maxUp;
+              if (dips[item.id] > nv) dips[item.id] = nv;
+              reconstruirMenu();
+              actualizarResumen();
+            }
+          }
+        );
+        stepper.qty.textContent = cantidades[item.id];
+        stepper.menos.disabled = cantidades[item.id] === 0;
+        stepper.mas.disabled = cantidades[item.id] >= 30;
+
+        div.appendChild(info);
+        div.appendChild(precio);
+        div.appendChild(stepper.st);
+        return div;
+      }
+
+      function reconstruirMenu() {
+        var ind = document.getElementById("menu-individual");
+        var com = document.getElementById("menu-combos");
+        ind.innerHTML = "";
+        com.innerHTML = "";
+        MENU.forEach(function (item) {
+          (item.seccion === "combos" ? com : ind).appendChild(crearItem(item));
+        });
+      }
+
+      function reconstruirPills() {
+        var tr = t();
+        var diasCont = document.getElementById("dias");
+        diasCont.setAttribute("aria-label", tr.ariaDias);
+        diasCont.innerHTML = "";
+        DIAS.forEach(function (d, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill";
+          b.textContent = d[lang];
+          b.setAttribute("aria-pressed", i === diaIdx ? "true" : "false");
+          b.addEventListener("click", function () {
+            diaIdx = i;
+            reconstruirPills();
+          });
+          diasCont.appendChild(b);
+        });
+
+        function llenarHoras(contId, horas, aria) {
+          var cont = document.getElementById(contId);
+          cont.setAttribute("aria-label", aria);
+          cont.innerHTML = "";
+          horas.forEach(function (h) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pill";
+            b.textContent = h[lang];
+            b.setAttribute("aria-pressed", h.id === horaId ? "true" : "false");
+            b.addEventListener("click", function () {
+              horaId = h.id;
+              reconstruirPills();
+            });
+            cont.appendChild(b);
+          });
+        }
+        llenarHoras("horas-manana", HORAS_MANANA, tr.ariaManana);
+        llenarHoras("horas-tarde", HORAS_TARDE, tr.ariaTarde);
+      }
+
+      function lineasPedido() {
+        var tr = t();
+        var lineas = [];
+        MENU.forEach(function (item) {
+          var c = cantidades[item.id];
+          if (c > 0) {
+            var texto = item.nombre[lang];
+            if (item.sabores) {
+              var s = item.sabores[saborIdx[item.id]];
+              texto += item.etiquetaDip ? " (" + tr.dip + ": " + s[lang] + ")" : " (" + s[lang] + ")";
+            }
+            if (item.endulzado) {
+              texto += " " + (endulzadoSi[item.id] ? tr.endulzadoSi : tr.endulzadoNo);
+            }
+            lineas.push({ texto: texto, cantidad: c, subtotal: c * item.precio });
+            if (item.upgrade && upgrades[item.id] > 0) {
+              lineas.push({
+                texto: tr.upgradeLinea + " — " + item.nombre[lang],
+                cantidad: upgrades[item.id],
+                subtotal: upgrades[item.id] * 0.75
+              });
+            }
+            if (item.dipExtra && dips[item.id] > 0) {
+              lineas.push({
+                texto: tr.dipLinea + " — " + item.nombre[lang] + " (" + DIPS[dipIdx[item.id]][lang] + ")",
+                cantidad: dips[item.id],
+                subtotal: dips[item.id] * 1.00
+              });
+            }
+          }
+        });
+        return lineas;
+      }
+
+      function totalPedido() {
+        return lineasPedido().reduce(function (acc, l) { return acc + l.subtotal; }, 0);
+      }
+
+      function actualizarResumen() {
+        var tr = t();
+        var cont = document.getElementById("resumen");
+        var lineas = lineasPedido();
+        cont.innerHTML = "";
+        if (lineas.length === 0) {
+          var p = document.createElement("p");
+          p.className = "vacio";
+          p.textContent = tr.vacio;
+          cont.appendChild(p);
+        } else {
+          var ul = document.createElement("ul");
+          lineas.forEach(function (l) {
+            var li = document.createElement("li");
+            var izq = document.createElement("span");
+            izq.className = "l";
+            izq.textContent = l.cantidad + " × " + l.texto;
+            var der = document.createElement("span");
+            der.textContent = dinero(l.subtotal);
+            li.appendChild(izq);
+            li.appendChild(der);
+            ul.appendChild(li);
+          });
+          cont.appendChild(ul);
+        }
+        document.getElementById("total").textContent = dinero(totalPedido());
+      }
+
+      function aplicarIdioma(nuevo) {
+        lang = nuevo;
+        var tr = t();
+        document.documentElement.lang = lang;
+        document.title = tr.titulo;
+        document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
+        document.getElementById("tagline").textContent = tr.tagline;
+        document.getElementById("horario").textContent = tr.horario;
+        document.getElementById("h-menu").textContent = tr.hMenu;
+        document.getElementById("nota-menu").textContent = tr.notaMenu;
+        document.getElementById("h-combos").textContent = tr.hCombos;
+        document.getElementById("nota-combos").textContent = tr.notaCombos;
+        document.getElementById("h-datos").textContent = tr.hDatos;
+        document.getElementById("lbl-nombre").textContent = tr.lblNombre;
+        document.getElementById("nombre").setAttribute("placeholder", tr.phNombre);
+        document.getElementById("lbl-telefono").textContent = tr.lblTelefono;
+        document.getElementById("telefono").setAttribute("placeholder", tr.phTelefono);
+        document.getElementById("h-recogida").textContent = tr.hRecogida;
+        document.getElementById("lbl-dia").textContent = tr.lblDia;
+        document.getElementById("lbl-hora").textContent = tr.lblHora;
+        document.getElementById("nota-manana").textContent = tr.notaManana;
+        document.getElementById("nota-tarde").textContent = tr.notaTarde;
+        document.getElementById("lbl-notas").textContent = tr.lblNotas;
+        document.getElementById("notas").setAttribute("placeholder", tr.phNotas);
+        document.getElementById("h-resumen").textContent = tr.hResumen;
+        document.getElementById("lbl-total").textContent = tr.lblTotal;
+        document.getElementById("lbl-enviar").textContent = tr.lblEnviar;
+        document.getElementById("nota-final").textContent = tr.notaFinal;
+        var error = document.getElementById("error");
+        error.classList.remove("visible");
+        error.textContent = "";
+        reconstruirMenu();
+        reconstruirPills();
+        actualizarResumen();
+      }
+
+      document.getElementById("lang-en").addEventListener("click", function () { aplicarIdioma("en"); });
+      document.getElementById("lang-es").addEventListener("click", function () { aplicarIdioma("es"); });
+
+      aplicarIdioma("en");
+
+      document.getElementById("form-pedido").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var tr = t();
+        var error = document.getElementById("error");
+        var nombre = document.getElementById("nombre").value.trim();
+        var telefono = document.getElementById("telefono").value.trim();
+        var notas = document.getElementById("notas").value.trim();
+        var lineas = lineasPedido();
+        var problemas = [];
+
+        if (lineas.length === 0) problemas.push(tr.errItems);
+        if (!nombre) problemas.push(tr.errNombre);
+        if (!telefono) problemas.push(tr.errTelefono);
+        if (diaIdx < 0) problemas.push(tr.errDia);
+        if (!horaId) problemas.push(tr.errHora);
+
+        if (problemas.length > 0) {
+          error.textContent = tr.falta + problemas.join(", ") + ".";
+          error.classList.add("visible");
+          error.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        error.classList.remove("visible");
+
+        var horaTxt = "";
+        TODAS_HORAS.forEach(function (h) { if (h.id === horaId) horaTxt = h[lang]; });
+
+        var msg = [];
+        msg.push(tr.waHola);
+        msg.push("");
+        msg.push(tr.waNombre + nombre);
+        msg.push(tr.waTelefono + telefono);
+        msg.push(tr.waRecogida + DIAS[diaIdx][lang] + ", " + horaTxt + " — Lakeland");
+        msg.push("");
+        msg.push(tr.waPedido);
+        lineas.forEach(function (l) {
+          msg.push("• " + l.cantidad + " × " + l.texto + " — " + dinero(l.subtotal));
+        });
+        msg.push("");
+        msg.push(tr.waTotal + dinero(totalPedido()));
+        if (notas) {
+          msg.push("");
+          msg.push(tr.waNotas + notas);
+        }
+        msg.push("");
+        msg.push(tr.waCierre);
+
+        var url = "https://wa.me/18633608628?text=" + encodeURIComponent(msg.join("\n"));
+        var ventana = window.open(url, "_blank");
+        if (!ventana) { window.location.href = url; }
+      });
+    </script>
+  </body>
+</html>

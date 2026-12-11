@@ -927,6 +927,219 @@
         .h-chip { font-size: .8rem; padding: 6px 10px; }
         .logo-frame { padding: 8px 10px; }
       }
+
+      /* ===== Personalizar en popup (estilo Domino's) =====
+         La página principal queda limpia: cada tarjeta solo trae
+         nombre, descripción, precio y un botón Agregar. Al tocarlo
+         se abre el popup donde se personaliza cada pieza del
+         producto o combo por separado (salsa de cada relleno,
+         crema de cada chocolate, sabor de cada dipping sauce).
+         Cada agregado es una línea propia del pedido, así se
+         pueden pedir tres salsas de sabores distintos o un
+         relleno con salsa y otro sin. */
+      .item .en-pedido {
+        display: inline-block;
+        margin-top: 8px;
+        background: #0037C5;
+        color: #FFFFFF;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: .82rem;
+        font-weight: 800;
+      }
+      .btn-agregar {
+        flex: 0 0 auto;
+        border: none;
+        background: #0037C5;
+        color: #FFFFFF;
+        border-radius: 999px;
+        padding: 12px 20px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 900;
+        min-height: 50px;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(0, 55, 197, .30);
+      }
+      .btn-agregar:active { background: #0835B3; }
+      @media (max-width: 560px) {
+        .item .precio { align-self: center; }
+        .item > .btn-agregar { margin-left: auto; }
+      }
+
+      /* Popup: hoja inferior en el teléfono, tarjeta centrada en pantalla grande */
+      .modal-fondo {
+        position: fixed;
+        inset: 0;
+        background: rgba(30, 27, 46, .55);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 60;
+      }
+      .modal-fondo.abierto { display: flex; }
+      .modal {
+        background: #FFFFFF;
+        color: #1E1B2E;
+        width: 100%;
+        max-width: 560px;
+        max-height: 92dvh;
+        overflow-y: auto;
+        border-radius: 28px 28px 0 0;
+        padding: 20px 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        box-shadow: 0 -12px 40px rgba(30, 27, 46, .35);
+      }
+      @media (min-width: 640px) {
+        .modal-fondo { align-items: center; padding: 20px; }
+        .modal { border-radius: 28px; max-height: 90dvh; }
+      }
+      .modal-cabecera {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .modal-cabecera .modal-titulos { flex: 1 1 auto; min-width: 0; }
+      .modal-titulo { margin: 0; font-size: 1.3rem; font-weight: 900; line-height: 1.2; }
+      .modal-desc { margin: 4px 0 0; color: #57534E; font-weight: 600; font-size: .92rem; }
+      .modal-precio {
+        display: inline-block;
+        margin-top: 8px;
+        background: #FFFBEB;
+        border: 2px solid #F59E0B;
+        color: #1E1B2E;
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-weight: 900;
+      }
+      .modal-cerrar {
+        flex: 0 0 auto;
+        width: 44px; height: 44px;
+        border-radius: 999px;
+        border: 2px solid #FDBA74;
+        background: #FFF7ED;
+        color: #EA580C;
+        font-size: 1.3rem;
+        font-weight: 900;
+        line-height: 1;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .modal-ayuda { margin: 14px 0 0; color: #57534E; font-weight: 700; font-size: .92rem; }
+      .comp-grupo {
+        margin-top: 16px;
+        border: 2px solid #DBEAFE;
+        background: #F8FAFF;
+        border-radius: 20px;
+        padding: 14px;
+      }
+      .comp-grupo:nth-child(even) { border-color: #FDE68A; background: #FFFEF5; }
+      .comp-titulo { margin: 0 0 10px; font-weight: 900; font-size: 1rem; }
+      .comp-titulo .comp-pregunta { color: #0037C5; }
+      .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+      .opcion {
+        border: 2px solid #93C5FD;
+        background: #FFFFFF;
+        color: #1E1B2E;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font-family: inherit;
+        font-size: .95rem;
+        font-weight: 800;
+        min-height: 48px;
+        cursor: pointer;
+      }
+      .opcion[aria-pressed="true"] {
+        background: #0037C5;
+        border-color: #0037C5;
+        color: #FFFFFF;
+        box-shadow: 0 6px 14px rgba(0, 55, 197, .30);
+      }
+      .modal-cantidad {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .modal-cantidad .cant-titulo { font-weight: 900; }
+      .modal-acciones { display: flex; gap: 10px; margin-top: 18px; }
+      .btn-cancelar {
+        flex: 0 0 auto;
+        border: 2px solid #E7E5E4;
+        background: #FFFFFF;
+        color: #57534E;
+        border-radius: 999px;
+        padding: 14px 20px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 900;
+        min-height: 56px;
+        cursor: pointer;
+      }
+      .btn-confirmar {
+        flex: 1 1 auto;
+        border: none;
+        background: linear-gradient(135deg, #F97316, #F59E0B);
+        color: #1E1B2E;
+        border-radius: 999px;
+        padding: 14px 18px;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 900;
+        min-height: 56px;
+        cursor: pointer;
+        box-shadow: 0 10px 22px rgba(249, 115, 22, .40);
+      }
+      body.sin-scroll { overflow: hidden; }
+
+      /* Resumen: cada línea con su detalle y botones Editar / Quitar */
+      .resumen li { align-items: flex-start; }
+      .resumen li .l { flex: 1 1 0; min-width: 0; }
+      .resumen .linea-nombre { font-weight: 800; }
+      .resumen .linea-detalle {
+        display: block;
+        color: #065F46;
+        font-size: .86rem;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .resumen .linea-der { text-align: right; flex: 0 0 auto; }
+      .resumen .linea-precio { font-weight: 900; }
+      .linea-botones { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+      .btn-linea {
+        border: 2px solid #2DD4BF;
+        background: #FFFFFF;
+        color: #047857;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 900;
+        min-height: 36px;
+        cursor: pointer;
+      }
+      .btn-linea.quitar { border-color: #FDA4AF; color: #BE123C; }
+
+      .comp-grupo.dip-grupo { border-color: #6EE7B7; background: #F0FDF9; }
+      .dip-nota { margin: -4px 0 10px; color: #047857; font-weight: 700; font-size: .88rem; }
+      .dip-fila { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #A7F3D0; }
+      .dip-fila-cabecera {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        margin-bottom: 8px;
+      }
+      .dip-fila-titulo { font-weight: 900; font-size: .95rem; }
+      .btn-quitar-dip {
+        border: 2px solid #FDA4AF; background: #FFFFFF; color: #BE123C;
+        border-radius: 999px; padding: 5px 12px; font-family: inherit;
+        font-size: .82rem; font-weight: 900; min-height: 36px; cursor: pointer;
+      }
+      .btn-agregar-dip {
+        width: 100%; margin-top: 12px;
+        border: 2px dashed #059669; background: #FFFFFF; color: #047857;
+        border-radius: 999px; padding: 12px 16px; font-family: inherit;
+        font-size: .98rem; font-weight: 900; min-height: 52px; cursor: pointer;
+      }
+      .btn-agregar-dip:active { background: #ECFDF5; }
     </style>
   </head>
   <body>
@@ -953,144 +1166,15 @@
       <form id="form-pedido" novalidate>
         <h2 id="h-menu">Individual Cravings</h2>
         <p class="seccion-nota" id="nota-menu">Hot chocolate and cruffles, one at a time.</p>
-        <div id="menu-individual">
-          <div class="item" id="item-chocolate">
-            <div class="info">
-              <div class="nombre">Gourmet Hot Chocolate</div>
-              <div class="desc">12 oz</div>
-            </div>
-            <div class="precio">$5.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Gourmet Hot Chocolate" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Gourmet Hot Chocolate">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-cruffles-sencillos">
-            <div class="info">
-              <div class="nombre">Mini Cruffles</div>
-              <div class="desc">4 pieces · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$5.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Mini Cruffles" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Mini Cruffles">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-cruffle-relleno-ind">
-            <div class="info">
-              <div class="nombre">Mini Stuffed Cruffle</div>
-              <div class="desc">1 sandwich · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$3.75</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Mini Stuffed Cruffle" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Mini Stuffed Cruffle">+</button>
-            </div>
-          </div>
-        </div>
+        <div id="menu-individual"></div>
 
         <h2 id="h-combos">Combos</h2>
         <p class="seccion-nota" id="nota-combos">Hot chocolate with cruffles, at a better price.</p>
-        <div id="menu-combos">
-          <div class="item" id="item-combo-1">
-            <div class="info">
-              <div class="nombre">Combo 1: Solo Treat</div>
-              <div class="desc">1 stuffed cruffle + 1 hot chocolate · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$8.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Combo 1: Solo Treat" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Combo 1: Solo Treat">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-combo-2">
-            <div class="info">
-              <div class="nombre">Combo 2: Cozy Bites</div>
-              <div class="desc">4 mini cruffles + 1 hot chocolate · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$9.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Combo 2: Cozy Bites" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Combo 2: Cozy Bites">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-combo-3">
-            <div class="info">
-              <div class="nombre">Combo 3: Double Craving</div>
-              <div class="desc">2 stuffed cruffles + 1 hot chocolate · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$10.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Combo 3: Double Craving" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Combo 3: Double Craving">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-combo-4">
-            <div class="info">
-              <div class="nombre">Combo 4: Sweet Pair</div>
-              <div class="desc">4 mini cruffles + 2 hot chocolates · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$13.50</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Combo 4: Sweet Pair" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Combo 4: Sweet Pair">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-combo-5">
-            <div class="info">
-              <div class="nombre">Combo 5: Lovers Duo</div>
-              <div class="desc">2 stuffed cruffles + 2 hot chocolates · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$14.50</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Combo 5: Lovers Duo" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Combo 5: Lovers Duo">+</button>
-            </div>
-          </div>
-          <div class="item" id="item-combo-6">
-            <div class="info">
-              <div class="nombre">Combo 6: BB's Deluxe</div>
-              <div class="desc">2 stuffed cruffles + 4 mini cruffles + 2 hot chocolates · Covered with sugar and cinnamon</div>
-            </div>
-            <div class="precio">$19.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Combo 6: BB's Deluxe" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Combo 6: BB's Deluxe">+</button>
-            </div>
-          </div>
-        </div>
+        <div id="menu-combos"></div>
 
         <h2 id="h-dips">Dipping Sauces</h2>
         <p class="seccion-nota" id="nota-dips">Extra sauce for your cruffles, on the side.</p>
-        <div id="menu-dips">
-          <div class="item" id="item-dip-extra">
-            <div class="info">
-              <div class="nombre">Dipping Sauce</div>
-              <div class="desc">2 oz</div>
-              <select class="sabor" aria-label="Dipping Sauce">
-                <option value="0">Nutella</option>
-                <option value="1">Dulce de Leche</option>
-                <option value="2">Cream Cheese</option>
-                <option value="3">Guava</option>
-              </select>
-            </div>
-            <div class="precio">$1.00</div>
-            <div class="stepper">
-              <button type="button" aria-label="Remove one Dipping Sauce" disabled>−</button>
-              <span class="qty">0</span>
-              <button type="button" aria-label="Add one Dipping Sauce">+</button>
-            </div>
-          </div>
-        </div>
+        <div id="menu-dips"></div>
 
         <h2 id="h-datos">Your info</h2>
         <label class="campo" for="nombre"><span id="lbl-nombre">Your name</span> <span class="req">*</span>
@@ -1143,7 +1227,7 @@
         </label>
 
         <h2 id="h-resumen">Your order</h2>
-        <div class="resumen" id="resumen"><p class="vacio">You haven't added anything yet. Tap + on what you'd like to order.</p></div>
+        <div class="resumen" id="resumen"><p class="vacio">You haven't added anything yet. Tap Add on what you'd like to order.</p></div>
         <div class="total-bar"><span id="lbl-total">Total</span><span class="monto" id="total">$0.00</span></div>
 
         <div class="error" id="error" role="alert"></div>
@@ -1154,6 +1238,33 @@
         </button>
         <p class="nota-final" id="nota-final">When you send, WhatsApp opens with your order already written for BB's Brew &amp; Bites. Your pickup time is confirmed via WhatsApp.</p>
       </form>
+    </div>
+
+    <div class="modal-fondo" id="modal-fondo">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="modal-cabecera">
+          <div class="modal-titulos">
+            <h3 class="modal-titulo" id="modal-titulo"></h3>
+            <p class="modal-desc" id="modal-desc"></p>
+            <span class="modal-precio" id="modal-precio"></span>
+          </div>
+          <button type="button" class="modal-cerrar" id="modal-cerrar" aria-label="Close">&times;</button>
+        </div>
+        <p class="modal-ayuda" id="modal-ayuda"></p>
+        <div id="modal-componentes"></div>
+        <div class="modal-cantidad">
+          <span class="cant-titulo" id="modal-cant-titulo"></span>
+          <div class="stepper">
+            <button type="button" id="modal-menos" aria-label="Remove one">&minus;</button>
+            <span class="qty" id="modal-qty">1</span>
+            <button type="button" id="modal-mas" aria-label="Add one">+</button>
+          </div>
+        </div>
+        <div class="modal-acciones">
+          <button type="button" class="btn-cancelar" id="modal-cancelar"></button>
+          <button type="button" class="btn-confirmar" id="modal-confirmar"></button>
+        </div>
+      </div>
     </div>
 
     <script>
@@ -1184,7 +1295,7 @@
           lblNotas: "Anything else we should know? (optional)",
           phNotas: "E.g.: no cinnamon & sugar, please",
           hResumen: "Your order",
-          vacio: "You haven't added anything yet. Tap + on what you'd like to order.",
+          vacio: "You haven't added anything yet. Tap Add on what you'd like to order.",
           lblTotal: "Total",
           lblEnviar: "Send order via WhatsApp",
           notaFinal: "When you send, WhatsApp opens with your order already written for BB's Brew & Bites. Your pickup time is confirmed via WhatsApp.",
@@ -1235,7 +1346,38 @@
           waPedido: "Order:",
           waTotal: "Total: ",
           waNotas: "Notes: ",
-          waCierre: "I know the pickup time is confirmed via WhatsApp. Thank you!"
+          waCierre: "I know the pickup time is confirmed via WhatsApp. Thank you!",
+          btnAgregar: "Add +",
+          btnAgregarOtro: "Add another +",
+          enPedido: "in your order",
+          modalAyuda: "Choose how you want each piece:",
+          modalAyudaUno: "Choose how you want it:",
+          cantTitulo: "How many like this?",
+          btnCancelar: "Cancel",
+          btnConfirmar: "Add to order",
+          btnGuardar: "Save changes",
+          cerrar: "Close",
+          editar: "Edit",
+          quitar: "Remove",
+          compChocolate: "Hot chocolate",
+          compMini: "Mini Cruffles (4 pieces)",
+          compRelleno: "Mini Stuffed Cruffle",
+          compDip: "Dipping Sauce (2 oz)",
+          pregCrema: "Whipped cream?",
+          pregSalsa: "Sauce?",
+          pregSabor: "Flavor?",
+          optSinCrema: "No whipped cream",
+          optConCrema: "With whipped cream",
+          detSinCrema: "No whipped cream",
+          detConCrema: "With whipped cream",
+          detSinSalsa: "No sauce",
+          detSalsaOscura: "Chocolate sauce — Ghirardelli",
+          detSalsaBlanca: "White chocolate sauce — Nestlé",
+          dipPopupTitulo: "Add a dipping sauce",
+          dipPopupNota: "+$1.00 each · added to each one you order like this",
+          btnAgregarDip: "+ Add a dipping sauce · $1.00",
+          btnAgregarOtroDip: "+ Add another dipping sauce · $1.00",
+          quitarDip: "Remove"
         },
         es: {
           titulo: "Pedido — BB's Brew & Bites",
@@ -1263,7 +1405,7 @@
           lblNotas: "¿Algo más que debamos saber? (opcional)",
           phNotas: "Ej.: sin canela ni azúcar, por favor",
           hResumen: "Tu pedido",
-          vacio: "Todavía no añadiste nada. Toca + en lo que quieras pedir.",
+          vacio: "Todavía no añadiste nada. Toca Agregar en lo que quieras pedir.",
           lblTotal: "Total",
           lblEnviar: "Enviar pedido por WhatsApp",
           notaFinal: "Al enviar, se abre WhatsApp con tu pedido ya escrito para BB's Brew & Bites. La hora de recogida se confirma por WhatsApp.",
@@ -1314,7 +1456,38 @@
           waPedido: "Pedido:",
           waTotal: "Total: ",
           waNotas: "Notas: ",
-          waCierre: "Sé que la hora de recogida se confirma por WhatsApp. ¡Gracias!"
+          waCierre: "Sé que la hora de recogida se confirma por WhatsApp. ¡Gracias!",
+          btnAgregar: "Agregar +",
+          btnAgregarOtro: "Agregar otro +",
+          enPedido: "en tu pedido",
+          modalAyuda: "Elige cómo quieres cada pieza:",
+          modalAyudaUno: "Elige cómo lo quieres:",
+          cantTitulo: "¿Cuántos así?",
+          btnCancelar: "Cancelar",
+          btnConfirmar: "Agregar al pedido",
+          btnGuardar: "Guardar cambios",
+          cerrar: "Cerrar",
+          editar: "Editar",
+          quitar: "Quitar",
+          compChocolate: "Chocolate caliente",
+          compMini: "Mini Cruffles (4 piezas)",
+          compRelleno: "Mini Cruffle Relleno",
+          compDip: "Salsa (2 oz)",
+          pregCrema: "¿Crema batida?",
+          pregSalsa: "¿Salsa?",
+          pregSabor: "¿Sabor?",
+          optSinCrema: "Sin crema batida",
+          optConCrema: "Con crema batida",
+          detSinCrema: "Sin crema batida",
+          detConCrema: "Con crema batida",
+          detSinSalsa: "Sin salsa",
+          detSalsaOscura: "Salsa de chocolate — Ghirardelli",
+          detSalsaBlanca: "Salsa de chocolate blanca — Nestlé",
+          dipPopupTitulo: "Agregar una salsa para mojar",
+          dipPopupNota: "+$1.00 c/u · se agrega a cada uno que pidas así",
+          btnAgregarDip: "+ Agregar una salsa · $1.00",
+          btnAgregarOtroDip: "+ Agregar otra salsa · $1.00",
+          quitarDip: "Quitar"
         }
       };
 
@@ -1335,43 +1508,43 @@
         { id: "chocolate", seccion: "individual",
           nombre: { en: "Gourmet Hot Chocolate", es: "Chocolate Caliente Gourmet" },
           desc: { en: "12 oz", es: "12 oz" },
-          precio: 5.00, crema: true },
+          precio: 5.00, componentes: ["chocolate"] },
         { id: "cruffles-sencillos", seccion: "individual",
           nombre: { en: "Mini Cruffles", es: "Mini Cruffles" },
           desc: { en: "4 pieces · Covered with sugar and cinnamon", es: "4 piezas · Cubiertos con azúcar y canela" },
-          precio: 5.00, estilo: true },
+          precio: 5.00, componentes: ["mini"] },
         { id: "cruffle-relleno-ind", seccion: "individual",
           nombre: { en: "Mini Stuffed Cruffle", es: "Mini Cruffle Relleno" },
           desc: { en: "1 sandwich · Covered with sugar and cinnamon", es: "1 sándwich · Cubiertos con azúcar y canela" },
-          precio: 3.75, estilo: true },
+          precio: 3.75, componentes: ["relleno"] },
         { id: "combo-1", seccion: "combos",
           nombre: { en: "Combo 1: Solo Treat", es: "Combo 1: Solo Treat" },
           desc: { en: "1 stuffed cruffle + 1 hot chocolate · Covered with sugar and cinnamon", es: "1 cruffle relleno + 1 chocolate caliente · Cubiertos con azúcar y canela" },
-          precio: 8.00, estilo: true, crema: true, bebidas: 1 },
+          precio: 8.00, componentes: ["relleno", "chocolate"] },
         { id: "combo-2", seccion: "combos",
           nombre: { en: "Combo 2: Cozy Bites", es: "Combo 2: Cozy Bites" },
           desc: { en: "4 mini cruffles + 1 hot chocolate · Covered with sugar and cinnamon", es: "4 mini cruffles + 1 chocolate caliente · Cubiertos con azúcar y canela" },
-          precio: 9.00, estilo: true, crema: true, bebidas: 1 },
+          precio: 9.00, componentes: ["mini", "chocolate"] },
         { id: "combo-3", seccion: "combos",
           nombre: { en: "Combo 3: Double Craving", es: "Combo 3: Double Craving" },
           desc: { en: "2 stuffed cruffles + 1 hot chocolate · Covered with sugar and cinnamon", es: "2 cruffles rellenos + 1 chocolate caliente · Cubiertos con azúcar y canela" },
-          precio: 10.00, estilo: true, crema: true, bebidas: 1 },
+          precio: 10.00, componentes: ["relleno", "relleno", "chocolate"] },
         { id: "combo-4", seccion: "combos",
           nombre: { en: "Combo 4: Sweet Pair", es: "Combo 4: Sweet Pair" },
           desc: { en: "4 mini cruffles + 2 hot chocolates · Covered with sugar and cinnamon", es: "4 mini cruffles + 2 chocolates calientes · Cubiertos con azúcar y canela" },
-          precio: 13.50, estilo: true, crema: true, bebidas: 2 },
+          precio: 13.50, componentes: ["mini", "chocolate", "chocolate"] },
         { id: "combo-5", seccion: "combos",
           nombre: { en: "Combo 5: Lovers Duo", es: "Combo 5: Lovers Duo" },
           desc: { en: "2 stuffed cruffles + 2 hot chocolates · Covered with sugar and cinnamon", es: "2 cruffles rellenos + 2 chocolates calientes · Cubiertos con azúcar y canela" },
-          precio: 14.50, estilo: true, crema: true, bebidas: 2 },
+          precio: 14.50, componentes: ["relleno", "relleno", "chocolate", "chocolate"] },
         { id: "combo-6", seccion: "combos",
           nombre: { en: "Combo 6: BB's Deluxe", es: "Combo 6: BB's Deluxe" },
           desc: { en: "2 stuffed cruffles + 4 mini cruffles + 2 hot chocolates · Covered with sugar and cinnamon", es: "2 cruffles rellenos + 4 mini cruffles + 2 chocolates calientes · Cubiertos con azúcar y canela" },
-          precio: 19.00, estilo: true, crema: true, bebidas: 2 },
+          precio: 19.00, componentes: ["relleno", "relleno", "mini", "chocolate", "chocolate"] },
         { id: "dip-extra", seccion: "dips",
           nombre: { en: "Dipping Sauce", es: "Salsa" },
           desc: { en: "2 oz", es: "2 oz" },
-          precio: 1.00, sabores: DIPS, etiquetaDip: true }
+          precio: 1.00, componentes: ["dip"] }
       ];
 
       var DIAS = [
@@ -1396,58 +1569,107 @@
       var TODAS_HORAS = HORAS_MANANA.concat(HORAS_TARDE);
 
       var lang = "en";
-      var cantidades = {};
-      var saborIdx = {};
-      var endulzadoSi = {};
-      var cremaSi = {};
-      var salsaIdx = {};
-      var dips = {};
-      var dipIdx = {};
-      var upgrades = {};
+      var carrito = [];
+      var siguienteLineaId = 1;
       var diaIdx = -1;
       var horaId = "";
-
-      MENU.forEach(function (item) {
-        cantidades[item.id] = 0;
-        saborIdx[item.id] = 0;
-        endulzadoSi[item.id] = false;
-        cremaSi[item.id] = false;
-        salsaIdx[item.id] = 0;
-        dips[item.id] = 0;
-        dipIdx[item.id] = 0;
-        upgrades[item.id] = 0;
-      });
+      var modalItem = null;
+      var modalElecciones = [];
+      var modalDips = [];
+      var modalCantidad = 1;
+      var modalEditarId = null;
+      var modalAbierto = false;
+      var modalOrigen = null;
 
       function t() { return T[lang]; }
       function dinero(n) { return "$" + n.toFixed(2); }
 
-      function crearStepper(menosLabel, masLabel, getVal, onChange) {
-        var st = document.createElement("div");
-        st.className = "stepper";
-        var menos = document.createElement("button");
-        menos.type = "button";
-        menos.textContent = "−";
-        menos.setAttribute("aria-label", menosLabel);
-        var qty = document.createElement("span");
-        qty.className = "qty";
-        var mas = document.createElement("button");
-        mas.type = "button";
-        mas.textContent = "+";
-        mas.setAttribute("aria-label", masLabel);
-        menos.addEventListener("click", function () { onChange(-1); });
-        mas.addEventListener("click", function () { onChange(1); });
-        st.appendChild(menos);
-        st.appendChild(qty);
-        st.appendChild(mas);
-        return { st: st, menos: menos, mas: mas, qty: qty };
+      function itemPorId(id) {
+        var encontrado = null;
+        MENU.forEach(function (item) { if (item.id === id) encontrado = item; });
+        return encontrado;
+      }
+
+      function cantidadEnPedido(itemId) {
+        var total = 0;
+        carrito.forEach(function (linea) {
+          if (linea.itemId === itemId) total += linea.cantidad;
+        });
+        return total;
+      }
+
+      function etiquetaComponente(item, idx) {
+        var tr = t();
+        var tipo = item.componentes[idx];
+        var base = tipo === "chocolate" ? tr.compChocolate
+          : tipo === "mini" ? tr.compMini
+          : tipo === "relleno" ? tr.compRelleno
+          : tr.compDip;
+        var total = 0;
+        var numero = 0;
+        item.componentes.forEach(function (c, i) {
+          if (c === tipo) {
+            total += 1;
+            if (i <= idx) numero += 1;
+          }
+        });
+        return total > 1 ? base + " " + numero : base;
+      }
+
+      function preguntaComponente(tipo) {
+        var tr = t();
+        return tipo === "chocolate" ? tr.pregCrema
+          : tipo === "dip" ? tr.pregSabor
+          : tr.pregSalsa;
+      }
+
+      function opcionesComponente(tipo) {
+        var tr = t();
+        if (tipo === "chocolate") {
+          return [
+            { valor: 0, etiqueta: tr.optSinCrema, detalle: tr.detSinCrema },
+            { valor: 1, etiqueta: tr.optConCrema, detalle: tr.detConCrema }
+          ];
+        }
+        if (tipo === "dip") {
+          return DIPS.map(function (d, i) {
+            return { valor: i, etiqueta: d[lang], detalle: d[lang] };
+          });
+        }
+        var detalles = [tr.detSinSalsa, tr.detSalsaOscura, tr.detSalsaBlanca];
+        return SALSAS_OPCIONES.map(function (sv, i) {
+          return { valor: i, etiqueta: sv[lang], detalle: detalles[i] };
+        });
+      }
+
+      function detallesLinea(linea) {
+        var tr = t();
+        var item = itemPorId(linea.itemId);
+        var detalles = [];
+        item.componentes.forEach(function (tipo, idx) {
+          var opciones = opcionesComponente(tipo);
+          var elegida = opciones[linea.elecciones[idx]] || opciones[0];
+          detalles.push(etiquetaComponente(item, idx) + ": " + elegida.detalle);
+        });
+        (linea.dips || []).forEach(function (saborIdx, i) {
+          var etiqueta = tr.compDip + ((linea.dips.length > 1) ? " " + (i + 1) : "");
+          detalles.push(etiqueta + ": " + DIPS[saborIdx][lang] + " (+$1.00)");
+        });
+        return detalles;
+      }
+
+      function precioUnitario(linea) {
+        var item = itemPorId(linea.itemId);
+        return item.precio + (linea.dips ? linea.dips.length : 0) * 1.00;
       }
 
       function crearItem(item) {
         var tr = t();
+        var enPedido = cantidadEnPedido(item.id);
         var div = document.createElement("div");
         div.className = "item";
         div.id = "item-" + item.id;
-        if (cantidades[item.id] > 0) div.classList.add("activo");
+        if (enPedido > 0) div.classList.add("activo");
 
         var info = document.createElement("div");
         info.className = "info";
@@ -1459,183 +1681,27 @@
         desc.textContent = item.desc[lang];
         info.appendChild(nom);
         info.appendChild(desc);
-
-        if (item.sabores) {
-          var sel = document.createElement("select");
-          sel.className = "sabor";
-          var etq = item.etiquetaDip ? tr.dip : tr.sabor;
-          sel.setAttribute("aria-label", item.etiquetaDip ? item.nombre[lang] : etq + " — " + item.nombre[lang]);
-          item.sabores.forEach(function (s, i) {
-            var opt = document.createElement("option");
-            opt.value = String(i);
-            opt.textContent = item.etiquetaDip ? s[lang] : etq + ": " + s[lang];
-            sel.appendChild(opt);
-          });
-          sel.value = String(saborIdx[item.id]);
-          sel.addEventListener("change", function () {
-            saborIdx[item.id] = parseInt(sel.value, 10);
-            actualizarResumen();
-          });
-          info.appendChild(sel);
-        }
-
-        if (item.estilo) {
-          var stSel = document.createElement("select");
-          stSel.className = "sabor";
-          stSel.setAttribute("aria-label", tr.salsaTipo + " — " + item.nombre[lang]);
-          SALSAS_OPCIONES.forEach(function (sv, i) {
-            var opt = document.createElement("option");
-            opt.value = String(i);
-            opt.textContent = sv[lang];
-            stSel.appendChild(opt);
-          });
-          stSel.value = String(salsaIdx[item.id]);
-          stSel.addEventListener("change", function () {
-            salsaIdx[item.id] = parseInt(stSel.value, 10);
-            actualizarResumen();
-          });
-          info.appendChild(stSel);
-        }
-
-        if (item.crema) {
-          var cremaPregunta = item.seccion === "combos"
-            ? ((item.bebidas || 1) > 1 ? tr.cremaComboQ2 : tr.cremaComboQ)
-            : tr.cremaQ;
-          var csel = document.createElement("select");
-          csel.className = "sabor";
-          csel.setAttribute("aria-label", cremaPregunta + " — " + item.nombre[lang]);
-          var cOptNo = document.createElement("option");
-          cOptNo.value = "no";
-          cOptNo.textContent = cremaPregunta + " " + tr.no;
-          var cOptSi = document.createElement("option");
-          cOptSi.value = "si";
-          cOptSi.textContent = cremaPregunta + " " + tr.si;
-          csel.appendChild(cOptNo);
-          csel.appendChild(cOptSi);
-          csel.value = cremaSi[item.id] ? "si" : "no";
-          csel.addEventListener("change", function () {
-            cremaSi[item.id] = csel.value === "si";
-            actualizarResumen();
-          });
-          info.appendChild(csel);
-        }
-
-        if (item.endulzado) {
-          var esel = document.createElement("select");
-          esel.className = "sabor";
-          esel.setAttribute("aria-label", tr.endulzadoQ + " — " + item.nombre[lang]);
-          var optNo = document.createElement("option");
-          optNo.value = "no";
-          optNo.textContent = tr.endulzadoQ + " " + tr.no;
-          var optSi = document.createElement("option");
-          optSi.value = "si";
-          optSi.textContent = tr.endulzadoQ + " " + tr.si;
-          esel.appendChild(optNo);
-          esel.appendChild(optSi);
-          esel.value = endulzadoSi[item.id] ? "si" : "no";
-          esel.addEventListener("change", function () {
-            endulzadoSi[item.id] = esel.value === "si";
-            actualizarResumen();
-          });
-          info.appendChild(esel);
-        }
-
-        if (item.upgrade) {
-          var upDiv = document.createElement("div");
-          upDiv.className = "dip-extra";
-          upDiv.style.display = cantidades[item.id] > 0 ? "block" : "none";
-          var upTitulo = document.createElement("div");
-          upTitulo.className = "dip-titulo";
-          upTitulo.textContent = tr.upgradeTitulo;
-          upDiv.appendChild(upTitulo);
-          var upNota = document.createElement("div");
-          upNota.className = "desc";
-          upNota.textContent = tr.upgradeNota;
-          upDiv.appendChild(upNota);
-          var maxUp = cantidades[item.id] * (item.bebidas || 1);
-          var ust = crearStepper(
-            tr.ariaMenosUp + " " + item.nombre[lang],
-            tr.ariaMasUp + " " + item.nombre[lang],
-            null,
-            function (d) {
-              var max = cantidades[item.id] * (item.bebidas || 1);
-              var nv = upgrades[item.id] + d;
-              if (nv >= 0 && nv <= max) { upgrades[item.id] = nv; reconstruirMenu(); actualizarResumen(); }
-            }
-          );
-          ust.qty.textContent = upgrades[item.id];
-          ust.menos.disabled = upgrades[item.id] === 0;
-          ust.mas.disabled = upgrades[item.id] >= maxUp;
-          upDiv.appendChild(ust.st);
-          info.appendChild(upDiv);
-        }
-
-        if (item.dipExtra) {
-          var dipDiv = document.createElement("div");
-          dipDiv.className = "dip-extra";
-          dipDiv.style.display = cantidades[item.id] > 0 ? "block" : "none";
-          var dipTitulo = document.createElement("div");
-          dipTitulo.className = "dip-titulo";
-          dipTitulo.textContent = tr.dipTitulo;
-          dipDiv.appendChild(dipTitulo);
-          var dsel = document.createElement("select");
-          dsel.className = "sabor";
-          dsel.setAttribute("aria-label", item.nombre[lang]);
-          DIPS.forEach(function (s, i) {
-            var opt = document.createElement("option");
-            opt.value = String(i);
-            opt.textContent = s[lang];
-            dsel.appendChild(opt);
-          });
-          dsel.value = String(dipIdx[item.id]);
-          dsel.addEventListener("change", function () {
-            dipIdx[item.id] = parseInt(dsel.value, 10);
-            actualizarResumen();
-          });
-          dipDiv.appendChild(dsel);
-          var dst = crearStepper(
-            tr.ariaMenosDip + " " + item.nombre[lang],
-            tr.ariaMasDip + " " + item.nombre[lang],
-            null,
-            function (d) {
-              var nv = dips[item.id] + d;
-              if (nv >= 0 && nv <= cantidades[item.id]) { dips[item.id] = nv; reconstruirMenu(); actualizarResumen(); }
-            }
-          );
-          dst.qty.textContent = dips[item.id];
-          dst.menos.disabled = dips[item.id] === 0;
-          dst.mas.disabled = dips[item.id] >= cantidades[item.id];
-          dipDiv.appendChild(dst.st);
-          info.appendChild(dipDiv);
+        if (enPedido > 0) {
+          var badge = document.createElement("span");
+          badge.className = "en-pedido";
+          badge.textContent = enPedido + " " + tr.enPedido;
+          info.appendChild(badge);
         }
 
         var precio = document.createElement("div");
         precio.className = "precio";
         precio.textContent = dinero(item.precio);
 
-        var stepper = crearStepper(
-          tr.ariaMenos + " " + item.nombre[lang],
-          tr.ariaMas + " " + item.nombre[lang],
-          null,
-          function (d) {
-            var nv = cantidades[item.id] + d;
-            if (nv >= 0 && nv <= 30) {
-              cantidades[item.id] = nv;
-              var maxUp = nv * (item.bebidas || 1);
-              if (upgrades[item.id] > maxUp) upgrades[item.id] = maxUp;
-              if (dips[item.id] > nv) dips[item.id] = nv;
-              reconstruirMenu();
-              actualizarResumen();
-            }
-          }
-        );
-        stepper.qty.textContent = cantidades[item.id];
-        stepper.menos.disabled = cantidades[item.id] === 0;
-        stepper.mas.disabled = cantidades[item.id] >= 30;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-agregar";
+        btn.textContent = enPedido > 0 ? tr.btnAgregarOtro : tr.btnAgregar;
+        btn.setAttribute("aria-label", tr.btnAgregar + " — " + item.nombre[lang]);
+        btn.addEventListener("click", function () { abrirModal(item, null, btn); });
 
         div.appendChild(info);
         div.appendChild(precio);
-        div.appendChild(stepper.st);
+        div.appendChild(btn);
         return div;
       }
 
@@ -1651,6 +1717,207 @@
           cont.appendChild(crearItem(item));
         });
       }
+
+      /* ===== Popup de personalización =====
+         Cada pieza del producto o combo se elige por separado.
+         Abajo, en el mismo popup, se pueden agregar dipping
+         sauces de sabores distintos sin salir a la página. */
+      function abrirModal(item, linea, origen) {
+        modalItem = item;
+        modalOrigen = origen || null;
+        if (linea) {
+          modalEditarId = linea.id;
+          modalElecciones = linea.elecciones.slice();
+          modalDips = (linea.dips || []).slice();
+          modalCantidad = linea.cantidad;
+        } else {
+          modalEditarId = null;
+          modalElecciones = item.componentes.map(function () { return 0; });
+          modalDips = [];
+          modalCantidad = 1;
+        }
+        modalAbierto = true;
+        document.getElementById("modal-fondo").classList.add("abierto");
+        document.body.classList.add("sin-scroll");
+        renderModal();
+        document.getElementById("modal-cerrar").focus();
+      }
+
+      function cerrarModal() {
+        modalAbierto = false;
+        modalItem = null;
+        modalEditarId = null;
+        document.getElementById("modal-fondo").classList.remove("abierto");
+        document.body.classList.remove("sin-scroll");
+        if (modalOrigen && document.contains(modalOrigen)) modalOrigen.focus();
+        modalOrigen = null;
+      }
+
+      function totalModal() {
+        return modalCantidad * (modalItem.precio + modalDips.length * 1.00);
+      }
+
+      function renderModal() {
+        if (!modalItem) return;
+        var tr = t();
+        var item = modalItem;
+        document.getElementById("modal-titulo").textContent = item.nombre[lang];
+        document.getElementById("modal-desc").textContent = item.desc[lang];
+        document.getElementById("modal-precio").textContent = dinero(item.precio);
+        document.getElementById("modal-ayuda").textContent =
+          item.componentes.length > 1 ? tr.modalAyuda : tr.modalAyudaUno;
+        document.getElementById("modal-cerrar").setAttribute("aria-label", tr.cerrar);
+        document.getElementById("modal-cant-titulo").textContent = tr.cantTitulo;
+        document.getElementById("modal-cancelar").textContent = tr.btnCancelar;
+        document.getElementById("modal-menos").setAttribute("aria-label", tr.ariaMenos + " " + item.nombre[lang]);
+        document.getElementById("modal-mas").setAttribute("aria-label", tr.ariaMas + " " + item.nombre[lang]);
+        document.getElementById("modal-qty").textContent = modalCantidad;
+        document.getElementById("modal-menos").disabled = modalCantidad <= 1;
+        document.getElementById("modal-mas").disabled = modalCantidad >= 30;
+        document.getElementById("modal-confirmar").textContent =
+          (modalEditarId ? tr.btnGuardar : tr.btnConfirmar) + " · " + dinero(totalModal());
+
+        var cont = document.getElementById("modal-componentes");
+        cont.innerHTML = "";
+
+        item.componentes.forEach(function (tipo, idx) {
+          var grupo = document.createElement("div");
+          grupo.className = "comp-grupo";
+          var titulo = document.createElement("p");
+          titulo.className = "comp-titulo";
+          titulo.textContent = etiquetaComponente(item, idx) + " — ";
+          var pregunta = document.createElement("span");
+          pregunta.className = "comp-pregunta";
+          pregunta.textContent = preguntaComponente(tipo);
+          titulo.appendChild(pregunta);
+          grupo.appendChild(titulo);
+
+          var opcionesDiv = document.createElement("div");
+          opcionesDiv.className = "opciones";
+          opcionesDiv.setAttribute("role", "group");
+          opcionesDiv.setAttribute("aria-label", etiquetaComponente(item, idx));
+          opcionesComponente(tipo).forEach(function (op) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "opcion";
+            b.textContent = op.etiqueta;
+            b.setAttribute("aria-pressed", modalElecciones[idx] === op.valor ? "true" : "false");
+            b.addEventListener("click", function () {
+              modalElecciones[idx] = op.valor;
+              renderModal();
+            });
+            opcionesDiv.appendChild(b);
+          });
+          grupo.appendChild(opcionesDiv);
+          cont.appendChild(grupo);
+        });
+
+        /* Dipping sauces dentro del popup (no en la salsa suelta) */
+        if (item.id !== "dip-extra") {
+          var dipGrupo = document.createElement("div");
+          dipGrupo.className = "comp-grupo dip-grupo";
+          var dipTitulo = document.createElement("p");
+          dipTitulo.className = "comp-titulo";
+          dipTitulo.textContent = tr.dipPopupTitulo;
+          dipGrupo.appendChild(dipTitulo);
+          var dipNota = document.createElement("p");
+          dipNota.className = "dip-nota";
+          dipNota.textContent = tr.dipPopupNota;
+          dipGrupo.appendChild(dipNota);
+
+          modalDips.forEach(function (saborIdx, dipPos) {
+            var fila = document.createElement("div");
+            fila.className = "dip-fila";
+            var cab = document.createElement("div");
+            cab.className = "dip-fila-cabecera";
+            var filaTitulo = document.createElement("span");
+            filaTitulo.className = "dip-fila-titulo";
+            filaTitulo.textContent = tr.compDip + " " + (dipPos + 1) + " — " + tr.pregSabor;
+            cab.appendChild(filaTitulo);
+            var quitar = document.createElement("button");
+            quitar.type = "button";
+            quitar.className = "btn-quitar-dip";
+            quitar.textContent = tr.quitarDip;
+            quitar.setAttribute("aria-label", tr.quitarDip + " — " + tr.compDip + " " + (dipPos + 1));
+            quitar.addEventListener("click", function () {
+              modalDips.splice(dipPos, 1);
+              renderModal();
+            });
+            cab.appendChild(quitar);
+            fila.appendChild(cab);
+
+            var saboresDiv = document.createElement("div");
+            saboresDiv.className = "opciones";
+            saboresDiv.setAttribute("role", "group");
+            saboresDiv.setAttribute("aria-label", tr.compDip + " " + (dipPos + 1));
+            DIPS.forEach(function (d, i) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "opcion";
+              b.textContent = d[lang];
+              b.setAttribute("aria-pressed", saborIdx === i ? "true" : "false");
+              b.addEventListener("click", function () {
+                modalDips[dipPos] = i;
+                renderModal();
+              });
+              saboresDiv.appendChild(b);
+            });
+            fila.appendChild(saboresDiv);
+            dipGrupo.appendChild(fila);
+          });
+
+          if (modalDips.length < 10) {
+            var btnDip = document.createElement("button");
+            btnDip.type = "button";
+            btnDip.className = "btn-agregar-dip";
+            btnDip.textContent = modalDips.length > 0 ? tr.btnAgregarOtroDip : tr.btnAgregarDip;
+            btnDip.addEventListener("click", function () {
+              modalDips.push(0);
+              renderModal();
+            });
+            dipGrupo.appendChild(btnDip);
+          }
+          cont.appendChild(dipGrupo);
+        }
+      }
+
+      document.getElementById("modal-cerrar").addEventListener("click", cerrarModal);
+      document.getElementById("modal-cancelar").addEventListener("click", cerrarModal);
+      document.getElementById("modal-fondo").addEventListener("click", function (e) {
+        if (e.target === this) cerrarModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (modalAbierto && e.key === "Escape") cerrarModal();
+      });
+      document.getElementById("modal-menos").addEventListener("click", function () {
+        if (modalCantidad > 1) { modalCantidad -= 1; renderModal(); }
+      });
+      document.getElementById("modal-mas").addEventListener("click", function () {
+        if (modalCantidad < 30) { modalCantidad += 1; renderModal(); }
+      });
+      document.getElementById("modal-confirmar").addEventListener("click", function () {
+        if (!modalItem) return;
+        if (modalEditarId) {
+          carrito.forEach(function (linea) {
+            if (linea.id === modalEditarId) {
+              linea.elecciones = modalElecciones.slice();
+              linea.dips = modalDips.slice();
+              linea.cantidad = modalCantidad;
+            }
+          });
+        } else {
+          carrito.push({
+            id: siguienteLineaId++,
+            itemId: modalItem.id,
+            elecciones: modalElecciones.slice(),
+            dips: modalDips.slice(),
+            cantidad: modalCantidad
+          });
+        }
+        cerrarModal();
+        reconstruirMenu();
+        actualizarResumen();
+      });
 
       function reconstruirPills() {
         var tr = t();
@@ -1692,51 +1959,16 @@
       }
 
       function lineasPedido() {
-        var tr = t();
-        var lineas = [];
-        MENU.forEach(function (item) {
-          var c = cantidades[item.id];
-          if (c > 0) {
-            var texto = item.nombre[lang];
-            if (item.sabores) {
-              var s = item.sabores[saborIdx[item.id]];
-              texto += " (" + s[lang] + ")";
-            }
-            if (item.endulzado) {
-              texto += " " + (endulzadoSi[item.id] ? tr.endulzadoSi : tr.endulzadoNo);
-            }
-            if (item.crema) {
-              if (item.seccion === "combos") {
-                texto += " " + ((item.bebidas || 1) > 1
-                  ? (cremaSi[item.id] ? tr.cremaComboSi2 : tr.cremaComboNo2)
-                  : (cremaSi[item.id] ? tr.cremaComboSi : tr.cremaComboNo));
-              } else {
-                texto += " " + (cremaSi[item.id] ? tr.cremaSi : tr.cremaNo);
-              }
-            }
-            if (item.estilo) {
-              texto += " " + (salsaIdx[item.id] === 1 ? tr.lineaSalsaOscura
-                : salsaIdx[item.id] === 2 ? tr.lineaSalsaBlanca
-                : tr.lineaClasico);
-            }
-            lineas.push({ texto: texto, cantidad: c, subtotal: c * item.precio });
-            if (item.upgrade && upgrades[item.id] > 0) {
-              lineas.push({
-                texto: tr.upgradeLinea + " — " + item.nombre[lang],
-                cantidad: upgrades[item.id],
-                subtotal: upgrades[item.id] * 0.75
-              });
-            }
-            if (item.dipExtra && dips[item.id] > 0) {
-              lineas.push({
-                texto: tr.dipLinea + " — " + item.nombre[lang] + " (" + DIPS[dipIdx[item.id]][lang] + ")",
-                cantidad: dips[item.id],
-                subtotal: dips[item.id] * 1.00
-              });
-            }
-          }
+        return carrito.map(function (linea) {
+          var item = itemPorId(linea.itemId);
+          return {
+            id: linea.id,
+            texto: item.nombre[lang],
+            detalles: detallesLinea(linea),
+            cantidad: linea.cantidad,
+            subtotal: linea.cantidad * precioUnitario(linea)
+          };
         });
-        return lineas;
       }
 
       function totalPedido() {
@@ -1759,9 +1991,49 @@
             var li = document.createElement("li");
             var izq = document.createElement("span");
             izq.className = "l";
-            izq.textContent = l.cantidad + " × " + l.texto;
+            var nombre = document.createElement("span");
+            nombre.className = "linea-nombre";
+            nombre.textContent = l.cantidad + " × " + l.texto;
+            izq.appendChild(nombre);
+            l.detalles.forEach(function (d) {
+              var det = document.createElement("span");
+              det.className = "linea-detalle";
+              det.textContent = d;
+              izq.appendChild(det);
+            });
+
             var der = document.createElement("span");
-            der.textContent = dinero(l.subtotal);
+            der.className = "linea-der";
+            var precio = document.createElement("span");
+            precio.className = "linea-precio";
+            precio.textContent = dinero(l.subtotal);
+            der.appendChild(precio);
+            var botones = document.createElement("span");
+            botones.className = "linea-botones";
+            var btnEditar = document.createElement("button");
+            btnEditar.type = "button";
+            btnEditar.className = "btn-linea";
+            btnEditar.textContent = tr.editar;
+            btnEditar.setAttribute("aria-label", tr.editar + " — " + l.texto);
+            btnEditar.addEventListener("click", function () {
+              var linea = null;
+              carrito.forEach(function (c) { if (c.id === l.id) linea = c; });
+              if (linea) abrirModal(itemPorId(linea.itemId), linea, btnEditar);
+            });
+            var btnQuitar = document.createElement("button");
+            btnQuitar.type = "button";
+            btnQuitar.className = "btn-linea quitar";
+            btnQuitar.textContent = tr.quitar;
+            btnQuitar.setAttribute("aria-label", tr.quitar + " — " + l.texto);
+            btnQuitar.addEventListener("click", function () {
+              carrito = carrito.filter(function (c) { return c.id !== l.id; });
+              reconstruirMenu();
+              actualizarResumen();
+            });
+            botones.appendChild(btnEditar);
+            botones.appendChild(btnQuitar);
+            der.appendChild(botones);
+
             li.appendChild(izq);
             li.appendChild(der);
             ul.appendChild(li);
@@ -1811,6 +2083,7 @@
         reconstruirMenu();
         reconstruirPills();
         actualizarResumen();
+        if (modalAbierto) renderModal();
       }
 
       document.getElementById("lang-en").addEventListener("click", function () { aplicarIdioma("en"); });
@@ -1855,6 +2128,7 @@
         msg.push(tr.waPedido);
         lineas.forEach(function (l) {
           msg.push("• " + l.cantidad + " × " + l.texto + " — " + dinero(l.subtotal));
+          l.detalles.forEach(function (d) { msg.push("   - " + d); });
         });
         msg.push("");
         msg.push(tr.waTotal + dinero(totalPedido()));

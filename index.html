@@ -1120,6 +1120,7 @@
       }
       .btn-linea.quitar { border-color: #FDA4AF; color: #BE123C; }
 
+      .comp-nota { margin: -4px 0 10px; color: #0037C5; font-weight: 700; font-size: .88rem; }
       .comp-grupo.dip-grupo { border-color: #6EE7B7; background: #F0FDF9; }
       .dip-nota { margin: -4px 0 10px; color: #047857; font-weight: 700; font-size: .88rem; }
       .dip-fila { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #A7F3D0; }
@@ -1373,6 +1374,8 @@
           detSinSalsa: "No sauce",
           detSalsaOscura: "Chocolate sauce — Ghirardelli",
           detSalsaBlanca: "White chocolate sauce — Nestlé",
+          detAmbasSalsas: "Both sauces — chocolate (Ghirardelli) + white chocolate (Nestlé)",
+          notaAmbasSalsas: "You can pick both sauces.",
           dipPopupTitulo: "Add a dipping sauce",
           dipPopupNota: "+$1.00 each · added to each one you order like this",
           btnAgregarDip: "+ Add a dipping sauce · $1.00",
@@ -1483,6 +1486,8 @@
           detSinSalsa: "Sin salsa",
           detSalsaOscura: "Salsa de chocolate — Ghirardelli",
           detSalsaBlanca: "Salsa de chocolate blanca — Nestlé",
+          detAmbasSalsas: "Ambas salsas — chocolate (Ghirardelli) + chocolate blanca (Nestlé)",
+          notaAmbasSalsas: "Puedes escoger ambas salsas.",
           dipPopupTitulo: "Agregar una salsa para mojar",
           dipPopupNota: "+$1.00 c/u · se agrega a cada uno que pidas así",
           btnAgregarDip: "+ Agregar una salsa · $1.00",
@@ -1636,10 +1641,26 @@
             return { valor: i, etiqueta: d[lang], detalle: d[lang] };
           });
         }
+        /* Salsa: se pueden escoger ambas. El valor es una máscara:
+           0 = sin salsa, 1 = chocolate, 2 = chocolate blanca,
+           3 = ambas salsas. */
         var detalles = [tr.detSinSalsa, tr.detSalsaOscura, tr.detSalsaBlanca];
         return SALSAS_OPCIONES.map(function (sv, i) {
           return { valor: i, etiqueta: sv[lang], detalle: detalles[i] };
         });
+      }
+
+      function detalleComponente(tipo, valor) {
+        var tr = t();
+        if (tipo === "mini" || tipo === "relleno") {
+          if (valor === 3) return tr.detAmbasSalsas;
+          if (valor === 1) return tr.detSalsaOscura;
+          if (valor === 2) return tr.detSalsaBlanca;
+          return tr.detSinSalsa;
+        }
+        var opciones = opcionesComponente(tipo);
+        var elegida = opciones[valor] || opciones[0];
+        return elegida.detalle;
       }
 
       function detallesLinea(linea) {
@@ -1647,9 +1668,7 @@
         var item = itemPorId(linea.itemId);
         var detalles = [];
         item.componentes.forEach(function (tipo, idx) {
-          var opciones = opcionesComponente(tipo);
-          var elegida = opciones[linea.elecciones[idx]] || opciones[0];
-          detalles.push(etiquetaComponente(item, idx) + ": " + elegida.detalle);
+          detalles.push(etiquetaComponente(item, idx) + ": " + detalleComponente(tipo, linea.elecciones[idx]));
         });
         (linea.dips || []).forEach(function (saborIdx, i) {
           var etiqueta = tr.compDip + ((linea.dips.length > 1) ? " " + (i + 1) : "");
@@ -1736,6 +1755,9 @@
           modalDips = [];
           modalCantidad = 1;
         }
+        /* El chocolate caliente solo y la salsa suelta nunca llevan
+           dipping sauces agregadas en el popup. */
+        if (item.id === "chocolate" || item.id === "dip-extra") modalDips = [];
         modalAbierto = true;
         document.getElementById("modal-fondo").classList.add("abierto");
         document.body.classList.add("sin-scroll");
@@ -1792,6 +1814,14 @@
           titulo.appendChild(pregunta);
           grupo.appendChild(titulo);
 
+          var esSalsa = tipo === "mini" || tipo === "relleno";
+          if (esSalsa) {
+            var nota = document.createElement("p");
+            nota.className = "comp-nota";
+            nota.textContent = tr.notaAmbasSalsas;
+            grupo.appendChild(nota);
+          }
+
           var opcionesDiv = document.createElement("div");
           opcionesDiv.className = "opciones";
           opcionesDiv.setAttribute("role", "group");
@@ -1801,9 +1831,18 @@
             b.type = "button";
             b.className = "opcion";
             b.textContent = op.etiqueta;
-            b.setAttribute("aria-pressed", modalElecciones[idx] === op.valor ? "true" : "false");
+            var marcada = esSalsa
+              ? (op.valor === 0 ? modalElecciones[idx] === 0 : (modalElecciones[idx] & op.valor) !== 0)
+              : modalElecciones[idx] === op.valor;
+            b.setAttribute("aria-pressed", marcada ? "true" : "false");
             b.addEventListener("click", function () {
-              modalElecciones[idx] = op.valor;
+              if (esSalsa) {
+                /* Sin salsa limpia; cada salsa se prende/apaga por
+                   separado, así se pueden escoger ambas a la vez. */
+                modalElecciones[idx] = op.valor === 0 ? 0 : (modalElecciones[idx] ^ op.valor);
+              } else {
+                modalElecciones[idx] = op.valor;
+              }
               renderModal();
             });
             opcionesDiv.appendChild(b);
@@ -1812,8 +1851,10 @@
           cont.appendChild(grupo);
         });
 
-        /* Dipping sauces dentro del popup (no en la salsa suelta) */
-        if (item.id !== "dip-extra") {
+        /* Dipping sauces dentro del popup: solo en cruffles y
+           combos. No en la salsa suelta ni en el chocolate
+           caliente solo, que ahí no va. */
+        if (item.id !== "dip-extra" && item.id !== "chocolate") {
           var dipGrupo = document.createElement("div");
           dipGrupo.className = "comp-grupo dip-grupo";
           var dipTitulo = document.createElement("p");

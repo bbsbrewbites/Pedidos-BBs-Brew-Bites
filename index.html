@@ -1202,6 +1202,12 @@
           cremaQ: "Whipped cream?",
           cremaSi: "(With whipped cream)",
           cremaNo: "(No whipped cream)",
+          cremaComboQ: "Whipped cream on the hot chocolate?",
+          cremaComboQ2: "Whipped cream on the hot chocolates?",
+          cremaComboSi: "(Hot chocolate with whipped cream)",
+          cremaComboNo: "(Hot chocolate without whipped cream)",
+          cremaComboSi2: "(Hot chocolates with whipped cream)",
+          cremaComboNo2: "(Hot chocolates without whipped cream)",
           upgradeTitulo: "Upgrade to Cocotazo · +$0.75 each",
           upgradeNota: "Swap the Morenaza in this combo for a Cocotazo.",
           upgradeLinea: "Cocotazo upgrade",
@@ -1275,6 +1281,12 @@
           cremaQ: "¿Crema batida?",
           cremaSi: "(Con crema batida)",
           cremaNo: "(Sin crema batida)",
+          cremaComboQ: "¿Crema batida en el chocolate caliente?",
+          cremaComboQ2: "¿Crema batida en los chocolates calientes?",
+          cremaComboSi: "(Chocolate caliente con crema batida)",
+          cremaComboNo: "(Chocolate caliente sin crema batida)",
+          cremaComboSi2: "(Chocolates calientes con crema batida)",
+          cremaComboNo2: "(Chocolates calientes sin crema batida)",
           upgradeTitulo: "Cambio a Cocotazo · +$0.75 c/u",
           upgradeNota: "Cambia la Morenaza de este combo por Cocotazo.",
           upgradeLinea: "Cambio a Cocotazo",
@@ -1335,27 +1347,27 @@
         { id: "combo-1", seccion: "combos",
           nombre: { en: "Combo 1: Solo Treat", es: "Combo 1: Solo Treat" },
           desc: { en: "1 stuffed cruffle + 1 hot chocolate · Covered with sugar and cinnamon", es: "1 cruffle relleno + 1 chocolate caliente · Cubiertos con azúcar y canela" },
-          precio: 8.00, estilo: true, crema: true },
+          precio: 8.00, estilo: true, crema: true, bebidas: 1 },
         { id: "combo-2", seccion: "combos",
           nombre: { en: "Combo 2: Cozy Bites", es: "Combo 2: Cozy Bites" },
           desc: { en: "4 mini cruffles + 1 hot chocolate · Covered with sugar and cinnamon", es: "4 mini cruffles + 1 chocolate caliente · Cubiertos con azúcar y canela" },
-          precio: 9.00, crema: true },
+          precio: 9.00, crema: true, bebidas: 1 },
         { id: "combo-3", seccion: "combos",
           nombre: { en: "Combo 3: Double Craving", es: "Combo 3: Double Craving" },
           desc: { en: "2 stuffed cruffles + 1 hot chocolate · Covered with sugar and cinnamon", es: "2 cruffles rellenos + 1 chocolate caliente · Cubiertos con azúcar y canela" },
-          precio: 10.00, estilo: true, crema: true },
+          precio: 10.00, estilo: true, crema: true, bebidas: 1 },
         { id: "combo-4", seccion: "combos",
           nombre: { en: "Combo 4: Sweet Pair", es: "Combo 4: Sweet Pair" },
           desc: { en: "4 mini cruffles + 2 hot chocolates · Covered with sugar and cinnamon", es: "4 mini cruffles + 2 chocolates calientes · Cubiertos con azúcar y canela" },
-          precio: 13.50, crema: true },
+          precio: 13.50, crema: true, bebidas: 2 },
         { id: "combo-5", seccion: "combos",
           nombre: { en: "Combo 5: Lovers Duo", es: "Combo 5: Lovers Duo" },
           desc: { en: "2 stuffed cruffles + 2 hot chocolates · Covered with sugar and cinnamon", es: "2 cruffles rellenos + 2 chocolates calientes · Cubiertos con azúcar y canela" },
-          precio: 14.50, estilo: true, crema: true },
+          precio: 14.50, estilo: true, crema: true, bebidas: 2 },
         { id: "combo-6", seccion: "combos",
           nombre: { en: "Combo 6: BB's Deluxe", es: "Combo 6: BB's Deluxe" },
           desc: { en: "2 stuffed cruffles + 4 mini cruffles + 2 hot chocolates · Covered with sugar and cinnamon", es: "2 cruffles rellenos + 4 mini cruffles + 2 chocolates calientes · Cubiertos con azúcar y canela" },
-          precio: 19.00, estilo: true, crema: true },
+          precio: 19.00, estilo: true, crema: true, bebidas: 2 },
         { id: "dip-extra", seccion: "dips",
           nombre: { en: "Dipping Sauce", es: "Salsa" },
           desc: { en: "2 oz", es: "2 oz" },
@@ -1486,15 +1498,18 @@
         }
 
         if (item.crema) {
+          var cremaPregunta = item.seccion === "combos"
+            ? ((item.bebidas || 1) > 1 ? tr.cremaComboQ2 : tr.cremaComboQ)
+            : tr.cremaQ;
           var csel = document.createElement("select");
           csel.className = "sabor";
-          csel.setAttribute("aria-label", tr.cremaQ + " — " + item.nombre[lang]);
+          csel.setAttribute("aria-label", cremaPregunta + " — " + item.nombre[lang]);
           var cOptNo = document.createElement("option");
           cOptNo.value = "no";
-          cOptNo.textContent = tr.cremaQ + " " + tr.no;
+          cOptNo.textContent = cremaPregunta + " " + tr.no;
           var cOptSi = document.createElement("option");
           cOptSi.value = "si";
-          cOptSi.textContent = tr.cremaQ + " " + tr.si;
+          cOptSi.textContent = cremaPregunta + " " + tr.si;
           csel.appendChild(cOptNo);
           csel.appendChild(cOptSi);
           csel.value = cremaSi[item.id] ? "si" : "no";
@@ -1691,7 +1706,13 @@
               texto += " " + (endulzadoSi[item.id] ? tr.endulzadoSi : tr.endulzadoNo);
             }
             if (item.crema) {
-              texto += " " + (cremaSi[item.id] ? tr.cremaSi : tr.cremaNo);
+              if (item.seccion === "combos") {
+                texto += " " + ((item.bebidas || 1) > 1
+                  ? (cremaSi[item.id] ? tr.cremaComboSi2 : tr.cremaComboNo2)
+                  : (cremaSi[item.id] ? tr.cremaComboSi : tr.cremaComboNo));
+              } else {
+                texto += " " + (cremaSi[item.id] ? tr.cremaSi : tr.cremaNo);
+              }
             }
             if (item.estilo) {
               texto += " " + (salsaIdx[item.id] === 1 ? tr.lineaSalsaOscura

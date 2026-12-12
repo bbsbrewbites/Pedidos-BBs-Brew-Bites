@@ -1141,6 +1141,45 @@
         font-size: .98rem; font-weight: 900; min-height: 52px; cursor: pointer;
       }
       .btn-agregar-dip:active { background: #ECFDF5; }
+
+      /* Varias copias del mismo artículo en el popup: cada una
+         lleva su propio encabezado (#1, #2…) y se personaliza
+         por separado, sin salir del popup. */
+      .unidad-titulo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 24px 0 2px;
+        font-weight: 900;
+        font-size: 1.02rem;
+        color: #0037C5;
+        outline: none;
+      }
+      .unidad-titulo:first-child { margin-top: 18px; }
+      .unidad-titulo::after {
+        content: "";
+        flex: 1 1 auto;
+        border-top: 2px dashed #93C5FD;
+      }
+      .unidad-numero {
+        background: #0037C5;
+        color: #FFFFFF;
+        border-radius: 999px;
+        min-width: 36px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        flex: 0 0 auto;
+      }
+      .modal-cant-nota {
+        margin: 8px 0 0;
+        color: #57534E;
+        font-weight: 700;
+        font-size: .9rem;
+        text-align: right;
+      }
     </style>
   </head>
   <body>
@@ -1261,6 +1300,7 @@
             <button type="button" id="modal-mas" aria-label="Add one">+</button>
           </div>
         </div>
+        <p class="modal-cant-nota" id="modal-cant-nota"></p>
         <div class="modal-acciones">
           <button type="button" class="btn-cancelar" id="modal-cancelar"></button>
           <button type="button" class="btn-confirmar" id="modal-confirmar"></button>
@@ -1353,7 +1393,10 @@
           enPedido: "in your order",
           modalAyuda: "Choose how you want each piece:",
           modalAyudaUno: "Choose how you want it:",
-          cantTitulo: "How many like this?",
+          cantTitulo: "How many?",
+          cantNota: "Each one can be customized separately.",
+          modalAyudaVarios: "Customize each one separately:",
+          unidadDe: "of",
           btnCancelar: "Cancel",
           btnConfirmar: "Add to order",
           btnGuardar: "Save changes",
@@ -1377,7 +1420,7 @@
           detAmbasSalsas: "Both sauces — chocolate (Ghirardelli) + white chocolate (Nestlé)",
           notaAmbasSalsas: "You can pick both sauces.",
           dipPopupTitulo: "Add a dipping sauce",
-          dipPopupNota: "+$1.00 each · added to each one you order like this",
+          dipPopupNota: "+$1.00 each",
           btnAgregarDip: "+ Add a dipping sauce · $1.00",
           btnAgregarOtroDip: "+ Add another dipping sauce · $1.00",
           quitarDip: "Remove"
@@ -1465,7 +1508,10 @@
           enPedido: "en tu pedido",
           modalAyuda: "Elige cómo quieres cada pieza:",
           modalAyudaUno: "Elige cómo lo quieres:",
-          cantTitulo: "¿Cuántos así?",
+          cantTitulo: "¿Cuántos?",
+          cantNota: "Cada uno se puede personalizar por separado.",
+          modalAyudaVarios: "Personaliza cada uno por separado:",
+          unidadDe: "de",
           btnCancelar: "Cancelar",
           btnConfirmar: "Agregar al pedido",
           btnGuardar: "Guardar cambios",
@@ -1489,7 +1535,7 @@
           detAmbasSalsas: "Ambas salsas — chocolate (Ghirardelli) + chocolate blanca (Nestlé)",
           notaAmbasSalsas: "Puedes escoger ambas salsas.",
           dipPopupTitulo: "Agregar una salsa para mojar",
-          dipPopupNota: "+$1.00 c/u · se agrega a cada uno que pidas así",
+          dipPopupNota: "+$1.00 c/u",
           btnAgregarDip: "+ Agregar una salsa · $1.00",
           btnAgregarOtroDip: "+ Agregar otra salsa · $1.00",
           quitarDip: "Quitar"
@@ -1579,9 +1625,11 @@
       var diaIdx = -1;
       var horaId = "";
       var modalItem = null;
-      var modalElecciones = [];
-      var modalDips = [];
-      var modalCantidad = 1;
+      /* Una entrada por cada copia del artículo en el popup:
+         { elecciones: [...], dips: [...] }. Así, al subir la
+         cantidad a 2, la segunda copia se personaliza aparte
+         dentro del mismo popup. */
+      var modalUnidades = [];
       var modalEditarId = null;
       var modalAbierto = false;
       var modalOrigen = null;
@@ -1744,20 +1792,25 @@
       function abrirModal(item, linea, origen) {
         modalItem = item;
         modalOrigen = origen || null;
-        if (linea) {
-          modalEditarId = linea.id;
-          modalElecciones = linea.elecciones.slice();
-          modalDips = (linea.dips || []).slice();
-          modalCantidad = linea.cantidad;
-        } else {
-          modalEditarId = null;
-          modalElecciones = item.componentes.map(function () { return 0; });
-          modalDips = [];
-          modalCantidad = 1;
-        }
         /* El chocolate caliente solo y la salsa suelta nunca llevan
            dipping sauces agregadas en el popup. */
-        if (item.id === "chocolate" || item.id === "dip-extra") modalDips = [];
+        var sinDips = item.id === "chocolate" || item.id === "dip-extra";
+        if (linea) {
+          modalEditarId = linea.id;
+          modalUnidades = [];
+          for (var i = 0; i < linea.cantidad; i++) {
+            modalUnidades.push({
+              elecciones: linea.elecciones.slice(),
+              dips: sinDips ? [] : (linea.dips || []).slice()
+            });
+          }
+        } else {
+          modalEditarId = null;
+          modalUnidades = [{
+            elecciones: item.componentes.map(function () { return 0; }),
+            dips: []
+          }];
+        }
         modalAbierto = true;
         document.getElementById("modal-fondo").classList.add("abierto");
         document.body.classList.add("sin-scroll");
@@ -1769,6 +1822,7 @@
         modalAbierto = false;
         modalItem = null;
         modalEditarId = null;
+        modalUnidades = [];
         document.getElementById("modal-fondo").classList.remove("abierto");
         document.body.classList.remove("sin-scroll");
         if (modalOrigen && document.contains(modalOrigen)) modalOrigen.focus();
@@ -1776,7 +1830,11 @@
       }
 
       function totalModal() {
-        return modalCantidad * (modalItem.precio + modalDips.length * 1.00);
+        var total = 0;
+        modalUnidades.forEach(function (unidad) {
+          total += modalItem.precio + unidad.dips.length * 1.00;
+        });
+        return total;
       }
 
       function renderModal() {
@@ -1787,20 +1845,43 @@
         document.getElementById("modal-desc").textContent = item.desc[lang];
         document.getElementById("modal-precio").textContent = dinero(item.precio);
         document.getElementById("modal-ayuda").textContent =
-          item.componentes.length > 1 ? tr.modalAyuda : tr.modalAyudaUno;
+          modalUnidades.length > 1 ? tr.modalAyudaVarios
+          : item.componentes.length > 1 ? tr.modalAyuda : tr.modalAyudaUno;
         document.getElementById("modal-cerrar").setAttribute("aria-label", tr.cerrar);
         document.getElementById("modal-cant-titulo").textContent = tr.cantTitulo;
         document.getElementById("modal-cancelar").textContent = tr.btnCancelar;
         document.getElementById("modal-menos").setAttribute("aria-label", tr.ariaMenos + " " + item.nombre[lang]);
         document.getElementById("modal-mas").setAttribute("aria-label", tr.ariaMas + " " + item.nombre[lang]);
-        document.getElementById("modal-qty").textContent = modalCantidad;
-        document.getElementById("modal-menos").disabled = modalCantidad <= 1;
-        document.getElementById("modal-mas").disabled = modalCantidad >= 30;
+        document.getElementById("modal-cant-nota").textContent = tr.cantNota;
+        document.getElementById("modal-qty").textContent = modalUnidades.length;
+        document.getElementById("modal-menos").disabled = modalUnidades.length <= 1;
+        document.getElementById("modal-mas").disabled = modalUnidades.length >= 30;
         document.getElementById("modal-confirmar").textContent =
           (modalEditarId ? tr.btnGuardar : tr.btnConfirmar) + " · " + dinero(totalModal());
 
         var cont = document.getElementById("modal-componentes");
         cont.innerHTML = "";
+
+        /* Cada copia del artículo trae su propia sección en el
+           popup. Con una sola copia se ve igual que antes; al
+           subir a 2 o más, cada una se encabeza (#1, #2…) y se
+           personaliza por separado. */
+        modalUnidades.forEach(function (unidad, unidadIdx) {
+          if (modalUnidades.length > 1) {
+            var unidadTitulo = document.createElement("div");
+            unidadTitulo.className = "unidad-titulo";
+            unidadTitulo.id = "modal-unidad-" + unidadIdx;
+            unidadTitulo.tabIndex = -1;
+            var unidadNumero = document.createElement("span");
+            unidadNumero.className = "unidad-numero";
+            unidadNumero.textContent = "#" + (unidadIdx + 1);
+            unidadTitulo.appendChild(unidadNumero);
+            var unidadTexto = document.createElement("span");
+            unidadTexto.textContent = (unidadIdx + 1) + " " + tr.unidadDe + " " +
+              modalUnidades.length + " · " + item.nombre[lang];
+            unidadTitulo.appendChild(unidadTexto);
+            cont.appendChild(unidadTitulo);
+          }
 
         item.componentes.forEach(function (tipo, idx) {
           var grupo = document.createElement("div");
@@ -1825,23 +1906,24 @@
           var opcionesDiv = document.createElement("div");
           opcionesDiv.className = "opciones";
           opcionesDiv.setAttribute("role", "group");
-          opcionesDiv.setAttribute("aria-label", etiquetaComponente(item, idx));
+          opcionesDiv.setAttribute("aria-label",
+            (modalUnidades.length > 1 ? "#" + (unidadIdx + 1) + " " : "") + etiquetaComponente(item, idx));
           opcionesComponente(tipo).forEach(function (op) {
             var b = document.createElement("button");
             b.type = "button";
             b.className = "opcion";
             b.textContent = op.etiqueta;
             var marcada = esSalsa
-              ? (op.valor === 0 ? modalElecciones[idx] === 0 : (modalElecciones[idx] & op.valor) !== 0)
-              : modalElecciones[idx] === op.valor;
+              ? (op.valor === 0 ? unidad.elecciones[idx] === 0 : (unidad.elecciones[idx] & op.valor) !== 0)
+              : unidad.elecciones[idx] === op.valor;
             b.setAttribute("aria-pressed", marcada ? "true" : "false");
             b.addEventListener("click", function () {
               if (esSalsa) {
                 /* Sin salsa limpia; cada salsa se prende/apaga por
                    separado, así se pueden escoger ambas a la vez. */
-                modalElecciones[idx] = op.valor === 0 ? 0 : (modalElecciones[idx] ^ op.valor);
+                unidad.elecciones[idx] = op.valor === 0 ? 0 : (unidad.elecciones[idx] ^ op.valor);
               } else {
-                modalElecciones[idx] = op.valor;
+                unidad.elecciones[idx] = op.valor;
               }
               renderModal();
             });
@@ -1866,7 +1948,7 @@
           dipNota.textContent = tr.dipPopupNota;
           dipGrupo.appendChild(dipNota);
 
-          modalDips.forEach(function (saborIdx, dipPos) {
+          unidad.dips.forEach(function (saborIdx, dipPos) {
             var fila = document.createElement("div");
             fila.className = "dip-fila";
             var cab = document.createElement("div");
@@ -1881,7 +1963,7 @@
             quitar.textContent = tr.quitarDip;
             quitar.setAttribute("aria-label", tr.quitarDip + " — " + tr.compDip + " " + (dipPos + 1));
             quitar.addEventListener("click", function () {
-              modalDips.splice(dipPos, 1);
+              unidad.dips.splice(dipPos, 1);
               renderModal();
             });
             cab.appendChild(quitar);
@@ -1898,7 +1980,7 @@
               b.textContent = d[lang];
               b.setAttribute("aria-pressed", saborIdx === i ? "true" : "false");
               b.addEventListener("click", function () {
-                modalDips[dipPos] = i;
+                unidad.dips[dipPos] = i;
                 renderModal();
               });
               saboresDiv.appendChild(b);
@@ -1907,19 +1989,20 @@
             dipGrupo.appendChild(fila);
           });
 
-          if (modalDips.length < 10) {
+          if (unidad.dips.length < 10) {
             var btnDip = document.createElement("button");
             btnDip.type = "button";
             btnDip.className = "btn-agregar-dip";
-            btnDip.textContent = modalDips.length > 0 ? tr.btnAgregarOtroDip : tr.btnAgregarDip;
+            btnDip.textContent = unidad.dips.length > 0 ? tr.btnAgregarOtroDip : tr.btnAgregarDip;
             btnDip.addEventListener("click", function () {
-              modalDips.push(0);
+              unidad.dips.push(0);
               renderModal();
             });
             dipGrupo.appendChild(btnDip);
           }
           cont.appendChild(dipGrupo);
         }
+        });
       }
 
       document.getElementById("modal-cerrar").addEventListener("click", cerrarModal);
@@ -1931,29 +2014,68 @@
         if (modalAbierto && e.key === "Escape") cerrarModal();
       });
       document.getElementById("modal-menos").addEventListener("click", function () {
-        if (modalCantidad > 1) { modalCantidad -= 1; renderModal(); }
+        if (modalUnidades.length > 1) { modalUnidades.pop(); renderModal(); }
       });
       document.getElementById("modal-mas").addEventListener("click", function () {
-        if (modalCantidad < 30) { modalCantidad += 1; renderModal(); }
+        if (modalUnidades.length < 30) {
+          /* La copia nueva arranca igual que la anterior, pero se
+             personaliza por separado: aparece su propia sección
+             en el popup y la vista baja hasta ella. */
+          var ultima = modalUnidades[modalUnidades.length - 1];
+          modalUnidades.push({
+            elecciones: ultima.elecciones.slice(),
+            dips: ultima.dips.slice()
+          });
+          renderModal();
+          var titulo = document.getElementById("modal-unidad-" + (modalUnidades.length - 1));
+          if (titulo) {
+            var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            titulo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+            titulo.focus({ preventScroll: true });
+          }
+        }
       });
       document.getElementById("modal-confirmar").addEventListener("click", function () {
         if (!modalItem) return;
-        if (modalEditarId) {
-          carrito.forEach(function (linea) {
-            if (linea.id === modalEditarId) {
-              linea.elecciones = modalElecciones.slice();
-              linea.dips = modalDips.slice();
-              linea.cantidad = modalCantidad;
-            }
-          });
-        } else {
-          carrito.push({
+        /* Cada copia personalizada distinto es su propia línea
+           del pedido; las copias idénticas se juntan en una sola
+           línea (2 × …). Así el resumen y el WhatsApp muestran
+           la personalización de cada una. */
+        var grupos = [];
+        modalUnidades.forEach(function (unidad) {
+          var clave = JSON.stringify([unidad.elecciones, unidad.dips]);
+          var grupo = null;
+          grupos.forEach(function (g) { if (g.clave === clave) grupo = g; });
+          if (grupo) {
+            grupo.cantidad += 1;
+          } else {
+            grupos.push({
+              clave: clave,
+              elecciones: unidad.elecciones.slice(),
+              dips: unidad.dips.slice(),
+              cantidad: 1
+            });
+          }
+        });
+        var nuevasLineas = grupos.map(function (grupo) {
+          return {
             id: siguienteLineaId++,
             itemId: modalItem.id,
-            elecciones: modalElecciones.slice(),
-            dips: modalDips.slice(),
-            cantidad: modalCantidad
-          });
+            elecciones: grupo.elecciones,
+            dips: grupo.dips,
+            cantidad: grupo.cantidad
+          };
+        });
+        if (modalEditarId) {
+          var pos = -1;
+          carrito.forEach(function (linea, i) { if (linea.id === modalEditarId) pos = i; });
+          if (pos >= 0) {
+            carrito.splice.apply(carrito, [pos, 1].concat(nuevasLineas));
+          } else {
+            carrito = carrito.concat(nuevasLineas);
+          }
+        } else {
+          carrito = carrito.concat(nuevasLineas);
         }
         cerrarModal();
         reconstruirMenu();
